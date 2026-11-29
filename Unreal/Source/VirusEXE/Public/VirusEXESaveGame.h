@@ -10,5 +10,5 @@ class VIRUSEXE_API UVirusEXESaveGame : public USaveGame
 public:
     UPROPERTY() int32 SaveVersion = 1;
     UPROPERTY() bool bHasStarted = true;
-    UPROPERTY() int32 CompletedPrograms = 0;
+    UPROPERTY() int32 CompletedPrograms = 0;\n    UPROPERTY() int32 Difficulty = 1;
 };
