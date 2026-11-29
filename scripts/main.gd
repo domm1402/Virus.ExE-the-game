@@ -38,6 +38,10 @@ var dragging_window := false
 var drag_offset := Vector2.ZERO
 var notes_text := "My notes from the old computer...\n\nRemember: never trust urgent pop-ups."
 var calculator_display := "0"
+var open_windows: Array[Control] = []
+var window_buttons: Dictionary = {}
+var taskbar_apps: HBoxContainer
+var story_flags: Dictionary = {}
 var browser_url := "http://home.local"
 var objective_set := 0
 var lifetime_objectives := 6
@@ -142,6 +146,9 @@ func _build_desktop() -> void:
     start.custom_minimum_size = Vector2(112, 38)
     start.pressed.connect(_open_start)
     bar.add_child(start)
+    taskbar_apps = HBoxContainer.new()
+    taskbar_apps.add_theme_constant_override("separation", 4)
+    bar.add_child(taskbar_apps)
     status_label = _label("System OK", 14, Color.WHITE)
     bar.add_child(status_label)
     var spacer := Control.new()
@@ -184,14 +191,16 @@ func _build_popup_layer() -> void:
     add_child(popup_layer)
 
 func _show_window(title: String, size := Vector2(720, 500)) -> VBoxContainer:
-    if is_instance_valid(app_layer):
-        app_layer.queue_free()
     var panel := PanelContainer.new()
     app_layer = panel
-    panel.position = (get_viewport_rect().size - size) / 2.0
+    panel.position = (get_viewport_rect().size - size) / 2.0 + Vector2(randf_range(-34, 34), randf_range(-24, 24))
     panel.size = size
+    panel.custom_minimum_size = Vector2(340, 220)
     panel.add_theme_stylebox_override("panel", _style_box(PANEL, Color("#5278a8")))
     popup_layer.add_child(panel)
+    open_windows.append(panel)
+    panel.z_index = open_windows.size()
+    panel.gui_input.connect(func(event: InputEvent): if event is InputEventMouseButton and event.pressed: _focus_window(panel))
     var outer := VBoxContainer.new()
     outer.add_theme_constant_override("separation", 8)
     panel.add_child(outer)
@@ -203,23 +212,82 @@ func _show_window(title: String, size := Vector2(720, 500)) -> VBoxContainer:
     var name := _label("🪟 " + title, 18, Color.WHITE)
     name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(name)
-    var close_button := _button("✕", _show_desktop, 42)
+    top.add_child(_button("—", func(): _minimize_window(panel), 34))
+    top.add_child(_button("□", func(): _maximize_window(panel), 34))
+    var close_button := _button("✕", func(): _close_window(panel), 38)
     close_button.add_theme_color_override("font_color", Color("#7d1010"))
     top.add_child(close_button)
     title_bar.add_child(top)
     outer.add_child(title_bar)
-    var line := HSeparator.new()
-    outer.add_child(line)
+    outer.add_child(HSeparator.new())
     var body := VBoxContainer.new()
     body.size_flags_vertical = Control.SIZE_EXPAND_FILL
     body.add_theme_constant_override("separation", 9)
     outer.add_child(body)
+    var tab := _button(title, func(): _toggle_window(panel), 118)
+    tab.custom_minimum_size.y = 30
+    taskbar_apps.add_child(tab)
+    window_buttons[panel.get_instance_id()] = tab
+    _focus_window(panel)
     return body
+
+func _focus_window(panel: Control) -> void:
+    if not is_instance_valid(panel):
+        return
+    panel.visible = true
+    panel.z_index = 100
+    for other in open_windows:
+        if is_instance_valid(other) and other != panel:
+            other.z_index = maxi(0, other.z_index - 1)
+    app_layer = panel
+
+func _toggle_window(panel: Control) -> void:
+    if not is_instance_valid(panel):
+        return
+    if panel.visible:
+        panel.visible = false
+    else:
+        _focus_window(panel)
+
+func _minimize_window(panel: Control) -> void:
+    if is_instance_valid(panel):
+        panel.hide()
+
+func _maximize_window(panel: Control) -> void:
+    if not is_instance_valid(panel):
+        return
+    if panel.get_meta("maximized", false):
+        panel.position = panel.get_meta("restore_position", Vector2(180, 100))
+        panel.size = panel.get_meta("restore_size", Vector2(720, 500))
+        panel.set_meta("maximized", false)
+    else:
+        panel.set_meta("restore_position", panel.position)
+        panel.set_meta("restore_size", panel.size)
+        panel.position = Vector2(12, 12)
+        panel.size = get_viewport_rect().size - Vector2(24, 72)
+        panel.set_meta("maximized", true)
+    _focus_window(panel)
+
+func _close_window(panel: Control) -> void:
+    if not is_instance_valid(panel):
+        return
+    var key := panel.get_instance_id()
+    if window_buttons.has(key):
+        window_buttons[key].queue_free()
+        window_buttons.erase(key)
+    open_windows.erase(panel)
+    panel.queue_free()
+    app_layer = null
+    for candidate in open_windows:
+        if is_instance_valid(candidate):
+            _focus_window(candidate)
+            break
 
 func _show_desktop() -> void:
     current_app = "desktop"
-    if is_instance_valid(app_layer):
-        app_layer.queue_free()
+    for panel in open_windows:
+        if is_instance_valid(panel):
+            panel.hide()
     _refresh_hud()
 
 func _open_start() -> void:
