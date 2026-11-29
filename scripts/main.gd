@@ -901,9 +901,9 @@ func _process(_delta: float) -> void:
         media_sample_index += 1
 
 func _open_media_player() -> void:
-    var body := _show_window("Windows Media Player", Vector2(520, 390))
-    body.add_child(_label("Now playing", 20))
-    var track_label := _label(selected_track, 15)
+    var body := _show_window("Windows Media Player", Vector2(560, 420))
+    body.add_child(_label("Now playing — original generated chiptune", 19))
+    var track_label := _label(selected_track, 15, BLUE)
     body.add_child(track_label)
     var state_label := _label("Status: " + ("Playing" if media_playing else "Stopped"), 14)
     body.add_child(state_label)
@@ -911,15 +911,21 @@ func _open_media_player() -> void:
         body.add_child(_button("Select: " + track, func():
             selected_track = track
             track_label.text = selected_track
-            media_playing = false
-            state_label.text = "Status: Stopped"
+            media_sample_index = 0
+            state_label.text = "Status: " + ("Playing" if media_playing else "Stopped")
         , 340))
     body.add_child(_button("Play / Pause", func():
         media_playing = not media_playing
-        state_label.text = "Status: " + ("Playing (visual simulation)" if media_playing else "Stopped")
-        _log("Media player state changed. No external audio is streamed.")
+        if media_playing:
+            media_audio_player.play()
+            media_sample_index = 0
+            state_label.text = "Status: Playing"
+        else:
+            media_audio_player.stop()
+            state_label.text = "Status: Paused"
+        _log("Media player: " + ("playing original generated music." if media_playing else "paused."))
     , 180))
-    body.add_child(_label("This is a fictional player interface; playback is represented visually.", 11))
+    body.add_child(_label("Three original synthesized melodies are generated locally by the game. No music is downloaded or streamed.", 11))
 
 func _save_game() -> void:
     var save_data := {
