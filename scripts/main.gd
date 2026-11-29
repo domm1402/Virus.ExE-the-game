@@ -260,6 +260,15 @@ func _open_browser() -> void:
     address.text = browser_url
     address.placeholder_text = "Enter a website address"
     body.add_child(address)
+    var search_row := HBoxContainer.new()
+    var search_input := LineEdit.new()
+    search_input.placeholder_text = "Search the web..."
+    search_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    search_row.add_child(search_input)
+    search_row.add_child(_button("Google Search", func():
+        address.text = "http://search.local/?q=" + search_input.text.uri_encode().replace("%20", "+")
+        _visit_site(address.text, result), 150))
+    body.add_child(search_row)
     var result := RichTextLabel.new()
     result.size_flags_vertical = Control.SIZE_EXPAND_FILL
     result.bbcode_enabled = true
@@ -486,7 +495,7 @@ func _complete_action(action: String) -> void:
         if action == "search" and task.begins_with("Search the web for"):
             _complete(task)
             return
-        if action == "inspect_site" and task.begins_with("Inspect the website"):
+        if action == "inspect_site" and (task.begins_with("Inspect the website") or task.begins_with("Read the forum thread about")):
             _complete(task)
             return
         if action == "download_page" and task.begins_with("Review the download page"):
