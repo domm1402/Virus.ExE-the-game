@@ -12,6 +12,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/Engine.h"
 #include "Kismet/KismetSystemLibrary.h"
 
 void UVirusEXEMenu::NativeConstruct()
