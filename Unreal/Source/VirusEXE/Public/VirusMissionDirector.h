@@ -14,6 +14,7 @@ public:
     void AddObjectiveProgress(EVirusObjectiveType Type, int32 Amount=1);
 protected:
     UPROPERTY() TObjectPtr<UVirusMissionData> ActiveMission;
+    UPROPERTY() TObjectPtr<UStaticMesh> BasicCubeMesh;
     UPROPERTY() TObjectPtr<AVirusEXECharacter> ActivePlayer;
     UPROPERTY() TArray<int32> ObjectiveProgress;
     UPROPERTY() TArray<TObjectPtr<AActor>> GeneratedRoomActors;
