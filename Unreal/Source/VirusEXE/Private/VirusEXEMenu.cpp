@@ -126,6 +126,7 @@ void UVirusEXEMenu::OnGraphicsChanged(FString Value, ESelectInfo::Type Selection
         int32 Quality=Value==TEXT("Low")?0:(Value==TEXT("Medium")?1:(Value==TEXT("High")?2:3));
         Settings->SetOverallScalabilityLevel(Quality);
         Settings->ApplySettings(false);
+        Settings->SaveSettings();
     }
 }
 void UVirusEXEMenu::OnDifficultyChanged(FString Value, ESelectInfo::Type SelectionType)
