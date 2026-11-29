@@ -1,7 +1,7 @@
 extends Control
 
 # Virus.ExE — all malware, files, network events and system failures are fictional UI simulations.
-const BG = Color("#17345c")
+const BG = Color("#62a9e8")
 const PANEL = Color("#ece9d8")
 const BLUE = Color("#245edb")
 const DARK = Color("#17233b")
@@ -38,6 +38,12 @@ var browser_url := "http://home.local"
 
 func _ready() -> void:
     get_window().title = "Virus.ExE"
+    var xp_theme := Theme.new()
+    var xp_font := SystemFont.new()
+    xp_font.font_names = PackedStringArray(["Tahoma", "Arial"])
+    xp_theme.default_font = xp_font
+    xp_theme.default_font_size = 14
+    theme = xp_theme
     _build_desktop()
     _build_popup_layer()
     _refresh_hud()
@@ -84,11 +90,20 @@ func _build_desktop() -> void:
     wallpaper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     desktop.add_child(wallpaper)
     var glow := ColorRect.new()
-    glow.color = Color("#24538a")
+    glow.color = Color("#78baf0")
     glow.position = Vector2(0, 0)
     glow.size = Vector2(1280, 560)
     glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
     desktop.add_child(glow)
+    # Approximate the iconic green rolling-hill Windows XP Bliss wallpaper.
+    var far_hill := Polygon2D.new()
+    far_hill.color = Color("#78b84b")
+    far_hill.polygon = PackedVector2Array([Vector2(0, 470), Vector2(180, 405), Vector2(360, 420), Vector2(560, 365), Vector2(760, 395), Vector2(960, 350), Vector2(1280, 390), Vector2(1280, 760), Vector2(0, 760)])
+    desktop.add_child(far_hill)
+    var near_hill := Polygon2D.new()
+    near_hill.color = Color("#4b9638")
+    near_hill.polygon = PackedVector2Array([Vector2(0, 590), Vector2(180, 525), Vector2(380, 540), Vector2(600, 500), Vector2(820, 535), Vector2(1040, 480), Vector2(1280, 520), Vector2(1280, 760), Vector2(0, 760)])
+    desktop.add_child(near_hill)
     var title := _label("Windows XP  |  Home Edition", 17, Color.WHITE)
     title.position = Vector2(28, 16)
     desktop.add_child(title)
@@ -168,12 +183,17 @@ func _show_window(title: String, size := Vector2(720, 500)) -> VBoxContainer:
     var outer := VBoxContainer.new()
     outer.add_theme_constant_override("separation", 8)
     panel.add_child(outer)
+    var title_bar := PanelContainer.new()
+    title_bar.add_theme_stylebox_override("panel", _style_box(Color("#1765c1"), Color("#6ea7e8")))
     var top := HBoxContainer.new()
-    var name := _label("🪟 " + title, 18)
+    var name := _label("🪟 " + title, 18, Color.WHITE)
     name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(name)
-    top.add_child(_button("✕", _show_desktop, 42))
-    outer.add_child(top)
+    var close_button := _button("✕", _show_desktop, 42)
+    close_button.add_theme_color_override("font_color", Color("#7d1010"))
+    top.add_child(close_button)
+    title_bar.add_child(top)
+    outer.add_child(title_bar)
     var line := HSeparator.new()
     outer.add_child(line)
     var body := VBoxContainer.new()
