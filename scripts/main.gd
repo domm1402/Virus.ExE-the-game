@@ -30,7 +30,7 @@ var clock_label: Label
 var infection_bar: ProgressBar
 var log_box: RichTextLabel
 var task_box: RichTextLabel
-var desktop_icons: VBoxContainer
+var desktop_icons: GridContainer
 var timer: Timer
 var popup_layer: CanvasLayer
 var scan_running := false
@@ -123,9 +123,11 @@ func _build_desktop() -> void:
     var title := _label("Windows XP  |  Home Edition", 17, Color.WHITE)
     title.position = Vector2(28, 16)
     desktop.add_child(title)
-    desktop_icons = VBoxContainer.new()
+    desktop_icons = GridContainer.new()
+    desktop_icons.columns = 2
     desktop_icons.position = Vector2(24, 72)
-    desktop_icons.add_theme_constant_override("separation", 14)
+    desktop_icons.add_theme_constant_override("h_separation", 18)
+    desktop_icons.add_theme_constant_override("v_separation", 10)
     desktop.add_child(desktop_icons)
     _icon("🖥", "My Computer", _open_computer)
     _icon("🌐", "Internet", _open_browser)
@@ -377,6 +379,12 @@ func _open_browser() -> void:
     links.add_child(_button("TotallyNotAVirus", func(): address.text = "http://totallynotavirus.com"; _visit_site(address.text, result), 170))
     links.add_child(_button("Bank", func(): address.text = "http://mybank.local"; _visit_site(address.text, result), 110))
     links.add_child(_button("Downloads", func(): address.text = "http://downloads.local"; _visit_site(address.text, result), 120))
+    body.add_child(_label("More favorites:"))
+    var more_links := HBoxContainer.new()
+    body.add_child(more_links)
+    more_links.add_child(_button("Retro Games", func(): address.text = "http://retro-games.local"; _visit_site(address.text, result), 125))
+    more_links.add_child(_button("Old Forum", func(): address.text = "http://old-forum.local"; _visit_site(address.text, result), 125))
+    more_links.add_child(_button("Wallpaper", func(): address.text = "http://wallpaper-world.local"; _visit_site(address.text, result), 125))
     _visit_site(browser_url, result)
 
 func _visit_site(url: String, result: RichTextLabel) -> void:
@@ -424,7 +432,7 @@ func _visit_site(url: String, result: RichTextLabel) -> void:
             result.add_child(_button("Download " + pack, func(): _add_fake_download(pack), 250))
         result.append_text("\n[color=#777777]Downloads are pretend game items, not real files.[/color]")
         _complete_action("download_page")
-    elif browser_url.contains("retro-games") or browser_url.contains("wallpaper") or browser_url.contains("pc-help") or browser_url.contains("forum") or browser_url.contains("chatroom") or browser_url.contains("free-music") or browser_url.contains("video-zone") or browser_url.contains("drivers-now") or browser_url.contains("fan-club"):
+    elif browser_url.contains("retro-games") or browser_url.contains("wallpaper") or browser_url.contains("pc-help") or browser_url.contains("forum") or browser_url.contains("chatroom") or browser_url.contains("free-music") or browser_url.contains("video-zone") or browser_url.contains("drivers-now") or browser_url.contains("fan-club") or browser_url.contains("download-hub") or browser_url.contains("old-forum"):
         result.append_text("[font_size=22]Welcome to " + browser_url.trim_prefix("http://") + "[/font_size]\n\n")
         result.append_text("A very 2007-looking community page. Guestbook, forum posts, downloads and tiny GIF buttons.\n\n")
         result.append_text("[color=#245edb]Latest post: Has anyone else seen weird pop-ups today?[/color]\n")
@@ -474,7 +482,7 @@ func _phishing_trap() -> void:
 
 func _open_mail() -> void:
     current_app = "mail"
-    var body := _show_window("Outlook Express — Inbox (3)", Vector2(760, 520))
+    var body := _show_window("Outlook Express — Inbox (5)", Vector2(760, 520))
     body.add_child(_label("Inbox     |     From                  Subject", 14))
     body.add_child(_button("📩  Mom — Photos from Sunday", func(): _read_mail("family")))
     body.add_child(_button("📩  IT Support — Password expires TODAY!!!", func(): _read_mail("phish")))
