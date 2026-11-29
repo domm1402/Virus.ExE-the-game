@@ -4,7 +4,8 @@
 #include "VirusMissionTypes.h"
 #include "VirusMissionDirector.generated.h"
 
-class UStaticMesh;\nclass AVirusEXECharacter;
+class UStaticMesh;
+class AVirusEXECharacter;
 
 UCLASS()
 class VIRUSEXE_API AVirusMissionDirector : public AActor
@@ -18,7 +19,8 @@ protected:
     UPROPERTY() TObjectPtr<UVirusMissionData> ActiveMission;
     UPROPERTY() TObjectPtr<UStaticMesh> BasicCubeMesh;
     UPROPERTY() TObjectPtr<AVirusEXECharacter> ActivePlayer;
-    UPROPERTY() TArray<int32> ObjectiveProgress;\n    UPROPERTY() TArray<int32> ObjectiveTargets;
+    UPROPERTY() TArray<int32> ObjectiveProgress;
+    UPROPERTY() TArray<int32> ObjectiveTargets;
     UPROPERTY() TArray<TObjectPtr<AActor>> GeneratedRoomActors;
     int32 CurrentObjective = 0;
     void GenerateMissionSpace();
