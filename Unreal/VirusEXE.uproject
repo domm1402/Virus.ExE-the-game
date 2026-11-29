@@ -1,7 +1,13 @@
 {
   "FileVersion": 3,
-  "EngineAssociation": "5.4",
+  "EngineAssociation": "5.8",
   "Category": "Games",
   "Description": "Virus.ExE - first-person retro-computer psychological horror",
-  "Modules": [{ "Name": "VirusEXE", "Type": "Runtime", "LoadingPhase": "Default" }]
+  "Modules": [
+    {
+      "Name": "VirusEXE",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
 }
