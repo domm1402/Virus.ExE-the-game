@@ -9,7 +9,7 @@
 #include "Engine/PointLight.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
-#include "UObject/ConstructorHelpers.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -22,11 +22,11 @@ void AVirusEXEGameMode::StartPlay()
     Super::StartPlay();
     if(GetWorld())
     {
-        static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
-        if(CubeAsset.Succeeded())
+        UStaticMesh* CubeMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
+        if(CubeMesh)
         {
             AStaticMeshActor* Floor=GetWorld()->SpawnActor<AStaticMeshActor>(FVector(0,0,-25),FRotator::ZeroRotator);
-            if(Floor) { Floor->GetStaticMeshComponent()->SetStaticMesh(CubeAsset.Object); Floor->SetActorScale3D(FVector(24,18,0.5f)); }
+            if(Floor) { Floor->GetStaticMeshComponent()->SetStaticMesh(CubeMesh); Floor->SetActorScale3D(FVector(24,18,0.5f)); }
             AStaticMeshActor* BackWall=GetWorld()->SpawnActor<AStaticMeshActor>(FVector(900,0,260),FRotator::ZeroRotator);
             if(BackWall) { BackWall->GetStaticMeshComponent()->SetStaticMesh(CubeAsset.Object); BackWall->SetActorScale3D(FVector(0.5f,18,5)); }
         }
