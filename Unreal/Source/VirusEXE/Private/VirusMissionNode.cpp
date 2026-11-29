@@ -11,7 +11,7 @@ AVirusMissionNode::AVirusMissionNode()
     RootComponent=Marker;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     if(Cube.Succeeded()) Marker->SetStaticMesh(Cube.Object);
-    Marker->SetRelativeScale3D(FVector(0.45f));
+    Marker->SetRelativeScale3D(FVector(0.7f));
     Marker->SetCollisionProfileName(TEXT("BlockAll"));
     LabelText=CreateDefaultSubobject<UTextRenderComponent>(TEXT("ObjectiveLabel"));
     LabelText->SetupAttachment(RootComponent);
