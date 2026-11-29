@@ -108,7 +108,7 @@ void UVirusEXEMenu::OnSensitivityChanged(float Value)
         Character->SetMouseSensitivity(FMath::Lerp(0.2f,2.5f,Value));
 }
 void UVirusEXEMenu::OnVolumeChanged(float Value) { if (GEngine) GEngine->AddOnScreenDebugMessage(-1,0.5f,FColor::White,FString::Printf(TEXT("Volume: %d%%"),FMath::RoundToInt(Value*100))); }
-void UVirusEXEMenu::OnGraphicsChanged(FString Value)
+void UVirusEXEMenu::OnGraphicsChanged(FString Value, ESelectInfo::Type SelectionType)
 {
     if(UGameUserSettings* Settings=GEngine?GEngine->GetGameUserSettings():nullptr)
     {
@@ -117,7 +117,7 @@ void UVirusEXEMenu::OnGraphicsChanged(FString Value)
         Settings->ApplySettings(false);
     }
 }
-void UVirusEXEMenu::OnDifficultyChanged(FString Value)
+void UVirusEXEMenu::OnDifficultyChanged(FString Value, ESelectInfo::Type SelectionType)
 {
     if(AVirusEXEGameMode* GM=GetGameMode())
         GM->SetDifficulty(Value==TEXT("Easy")?0:(Value==TEXT("Medium")?1:(Value==TEXT("Hard")?2:3)));
