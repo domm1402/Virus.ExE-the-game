@@ -260,6 +260,10 @@ func _open_browser() -> void:
     address.text = browser_url
     address.placeholder_text = "Enter a website address"
     body.add_child(address)
+    var result := RichTextLabel.new()
+    result.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    result.bbcode_enabled = true
+    result.add_theme_font_size_override("normal_font_size", 15)
     var search_row := HBoxContainer.new()
     var search_input := LineEdit.new()
     search_input.placeholder_text = "Search the web..."
@@ -269,10 +273,6 @@ func _open_browser() -> void:
         address.text = "http://search.local/?q=" + search_input.text.uri_encode().replace("%20", "+")
         _visit_site(address.text, result), 150))
     body.add_child(search_row)
-    var result := RichTextLabel.new()
-    result.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    result.bbcode_enabled = true
-    result.add_theme_font_size_override("normal_font_size", 15)
     body.add_child(result)
     var go := _button("Go", func(): _visit_site(address.text, result))
     body.add_child(go)
