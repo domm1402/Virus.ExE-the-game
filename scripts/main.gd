@@ -35,6 +35,11 @@ var timer: Timer
 var popup_layer: CanvasLayer
 var scan_running := false
 var browser_url := "http://home.local"
+var objective_set := 0
+var lifetime_objectives := 3
+var fake_downloads: Array[String] = []
+var search_history: Array[String] = []
+var objective_sites := ["retro-games.local", "wallpaper-world.local", "free-music.local", "pc-help.local", "totallynotavirus.com", "mybank.local", "chatroom.local", "fan-club.local", "drivers-now.local", "video-zone.local", "download-hub.local", "old-forum.local"]
 
 func _ready() -> void:
     get_window().title = "Virus.ExE"
@@ -117,6 +122,7 @@ func _build_desktop() -> void:
     _icon("🛡", "Security Center", _open_security)
     _icon("🗑", "Recycle Bin", _open_recycle)
     _icon("📋", "To-do list", _open_tasks)
+    _icon("📦", "Downloads", _open_downloads)
     var hud := PanelContainer.new()
     hud.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
     hud.offset_top = -48
@@ -217,6 +223,7 @@ func _open_start() -> void:
     body.add_child(_button("Outlook Express", _open_mail))
     body.add_child(_button("Security Center", _open_security))
     body.add_child(_button("To-do list", _open_tasks))
+    body.add_child(_button("Downloads", _open_downloads))
     body.add_child(_button("Shut down", _shutdown))
 
 func _open_computer() -> void:
@@ -266,6 +273,7 @@ func _open_browser() -> void:
     links.add_child(_button("Search", func(): address.text = "http://search.local"; _visit_site(address.text, result), 110))
     links.add_child(_button("TotallyNotAVirus", func(): address.text = "http://totallynotavirus.com"; _visit_site(address.text, result), 170))
     links.add_child(_button("Bank", func(): address.text = "http://mybank.local"; _visit_site(address.text, result), 110))
+    links.add_child(_button("Downloads", func(): address.text = "http://downloads.local"; _visit_site(address.text, result), 120))
     _visit_site(browser_url, result)
 
 func _visit_site(url: String, result: RichTextLabel) -> void:
@@ -288,13 +296,64 @@ func _visit_site(url: String, result: RichTextLabel) -> void:
         result.add_child(b)
         result.append_text("[color=#777777]Check the address carefully. This is a simulated phishing exercise.[/color]")
     elif browser_url.contains("search"):
-        result.append_text("[font_size=22]Web Search[/font_size]\n\n")
-        result.append_text("Results: 2007 computer help • Free wallpapers • Safe browsing tips\n\n")
-        result.append_text("Sponsored result: SUPER FAST PC CLEANER — 1,000,000 errors found!\n")
+        var query := "the internet"
+        if browser_url.contains("?q="):
+            query = browser_url.get_slice("?q=", 1).replace("+", " ").uri_decode()
+        search_history.append(query)
+        result.append_text("[center][color=#245edb][font_size=28]GooGle[/font_size][/color]\n")
+        result.append_text("[color=#555555]The web, circa 2007[/color][/center]\n\n")
+        result.append_text("Search results for: [b]" + query + "[/b]\n\n")
+        result.append_text("[color=#245edb]1. Retro PC Help — Fix common Windows problems[/color]\n")
+        result.append_text("Friendly guides, old drivers and troubleshooting tips.\n\n")
+        result.append_text("[color=#245edb]2. Old Web Archive — Games, music and forums[/color]\n")
+        result.append_text("A fan-made directory of classic internet pages.\n\n")
+        result.append_text("[color=#b36b00]3. Sponsored: FREE PC SPEED BOOSTER!!![/color]\n")
+        result.append_text("Your computer may have 438 errors. Install our mystery cleaner now!\n\n")
+        result.append_text("[color=#245edb]4. TotallyNotAVirus — Free downloads[/color]\n")
+        result.append_text("A suspiciously enthusiastic download site.\n")
+        result.add_child(_button("Open sponsored PC cleaner", func(): _visit_site("http://downloads.local", result), 220))
+        _complete_action("search")
+    elif browser_url.contains("downloads.local"):
+        result.append_text("[font_size=22]Download Center[/font_size]\n\n")
+        result.append_text("Choose a fictional download to add to your in-game Downloads folder.\n\n")
+        for pack in ["FREE_CODEC.exe", "PC_SPEED_BOOSTER.exe", "FUNNY_SCREENSAVER.scr", "GAME_PATCH_2007.exe"]:
+            result.append_text("• " + pack + " — Unknown publisher\n")
+            result.add_child(_button("Download " + pack, func(): _add_fake_download(pack), 250))
+        result.append_text("\n[color=#777777]Downloads are pretend game items, not real files.[/color]")
+        _complete_action("download_page")
+    elif browser_url.contains("retro-games") or browser_url.contains("wallpaper") or browser_url.contains("pc-help") or browser_url.contains("forum") or browser_url.contains("chatroom") or browser_url.contains("free-music") or browser_url.contains("video-zone") or browser_url.contains("drivers-now") or browser_url.contains("fan-club"):
+        result.append_text("[font_size=22]Welcome to " + browser_url.trim_prefix("http://") + "[/font_size]\n\n")
+        result.append_text("A very 2007-looking community page. Guestbook, forum posts, downloads and tiny GIF buttons.\n\n")
+        result.append_text("[color=#245edb]Latest post: Has anyone else seen weird pop-ups today?[/color]\n")
+        result.append_text("User 'dialup_dreamer' says their desktop icons keep changing.\n")
+        _complete_action("inspect_site")
     else:
         result.append_text("[font_size=22]Welcome to the Internet[/font_size]\n\n")
         result.append_text("A quiet corner of the web. You can explore the suspicious links from your email.\n")
     _refresh_hud()
+
+func _add_fake_download(pack: String) -> void:
+    if not fake_downloads.has(pack):
+        fake_downloads.append(pack)
+    _log("Downloaded " + pack + " to the fictional Downloads folder.")
+    _complete_action("download")
+    _alert("Download complete", pack + " was added to your in-game Downloads folder. Open Downloads to decide what to do next.")
+    _refresh_hud()
+
+func _open_downloads() -> void:
+    var body := _show_window("Downloads", Vector2(600, 420))
+    body.add_child(_label("Internet Explorer — Download history", 18))
+    if fake_downloads.is_empty():
+        body.add_child(_label("No downloads yet.", 15))
+    for pack in fake_downloads:
+        body.add_child(_label("📦  " + pack + "  |  Unknown publisher", 14))
+        body.add_child(_button("Run " + pack, func(): _run_fake_download(pack), 240))
+        body.add_child(_button("Delete " + pack, func(): fake_downloads.erase(pack); _open_downloads(), 240))
+    body.add_child(_label("These are simulated game objects. Nothing is saved to your real Downloads folder.", 11))
+
+func _run_fake_download(pack: String) -> void:
+    _log("You ran " + pack + " inside the simulation.")
+    _download_trap()
 
 func _download_trap() -> void:
     infection = mini(100, infection + 24)
@@ -378,6 +437,7 @@ func _run_scan() -> void:
         infection = maxi(0, infection - 12)
     scan_running = false
     _complete("Run a full antivirus scan")
+    _complete_action("scan")
     _log("Antivirus scan complete. Removed simulated threats.")
     _alert("Scan complete", "The scan removed suspicious game events. Keep watching for new warnings.")
     _refresh_hud()
@@ -405,6 +465,7 @@ func _open_tasks() -> void:
     var body := _show_window("Mission Checklist", Vector2(560, 430))
     body.add_child(_label("SURVIVE THE WEEK", 22))
     body.add_child(_label("Complete objectives, identify scams and keep the PC stable.", 13))
+    body.add_child(_label("Objective sets completed: " + str(objective_set) + "  |  Total generated: " + str(lifetime_objectives), 13, GREEN))
     for t in tasks:
         var mark := "✓" if completed.has(t) else "□"
         body.add_child(_label(mark + "  " + t, 15, GREEN if completed.has(t) else DARK))
@@ -415,7 +476,52 @@ func _complete(task: String) -> void:
     if not completed.has(task):
         completed.append(task)
         _log("Objective complete: " + task)
+        _check_objective_set()
     _refresh_hud()
+
+func _complete_action(action: String) -> void:
+    for task in tasks:
+        if completed.has(task):
+            continue
+        if action == "search" and task.begins_with("Search the web for"):
+            _complete(task)
+            return
+        if action == "inspect_site" and task.begins_with("Inspect the website"):
+            _complete(task)
+            return
+        if action == "download_page" and task.begins_with("Review the download page"):
+            _complete(task)
+            return
+        if action == "download" and task.begins_with("Download a file from"):
+            _complete(task)
+            return
+        if action == "scan" and task.begins_with("Run a scan after"):
+            _complete(task)
+            return
+
+func _check_objective_set() -> void:
+    for task in tasks:
+        if not completed.has(task):
+            return
+    _generate_next_objective_set()
+
+func _generate_next_objective_set() -> void:
+    objective_set += 1
+    var templates := ["Search the web for", "Inspect the website", "Review the download page", "Download a file from", "Run a scan after", "Read the forum thread about"]
+    var first := objective_sites[(objective_set * 7 + 2) % objective_sites.size()]
+    var second := objective_sites[(objective_set * 5 + 3) % objective_sites.size()]
+    var third := objective_sites[(objective_set * 9 + 1) % objective_sites.size()]
+    var batch := [
+        templates[objective_set % templates.size()] + " " + first + " #" + str(objective_set),
+        templates[(objective_set + 2) % templates.size()] + " " + second + " #" + str(objective_set),
+        templates[(objective_set + 4) % templates.size()] + " " + third + " #" + str(objective_set)
+    ]
+    for task in batch:
+        tasks.append(task)
+        lifetime_objectives += 1
+    _log("NEW OBJECTIVE SET " + str(objective_set) + " unlocked — 3 fresh missions.")
+    if objective_set % 5 == 0:
+        _log("MILESTONE: " + str(lifetime_objectives) + " objectives generated so far.")
 
 func body_task(task: String) -> void:
     if not tasks.has(task):
@@ -492,8 +598,15 @@ func _refresh_hud() -> void:
     if is_instance_valid(task_box):
         task_box.clear()
         task_box.append_text("[b]Objectives[/b]\n")
-        for t in tasks.slice(0, 3):
-            task_box.append_text(("✓ " if completed.has(t) else "□ ") + t + "\n")
+        var shown := 0
+        for t in tasks:
+            if completed.has(t):
+                continue
+            task_box.append_text("□ " + t + "\n")
+            shown += 1
+            if shown >= 3:
+                break
+        task_box.append_text("\n[b]Generated: %d objectives[/b]" % lifetime_objectives)
         task_box.append_text("\n[b]Threat: %d%%[/b]" % infection)
 
 func _shutdown() -> void:
