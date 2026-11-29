@@ -7,8 +7,14 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
+#include "UObject/ConstructorHelpers.h"
 
-AVirusMissionDirector::AVirusMissionDirector() { PrimaryActorTick.bCanEverTick=false; }
+AVirusMissionDirector::AVirusMissionDirector()
+{
+    PrimaryActorTick.bCanEverTick=false;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    if (CubeAsset.Succeeded()) BasicCubeMesh=CubeAsset.Object;
+}
 void AVirusMissionDirector::BeginMission(UVirusMissionData* Mission, AVirusEXECharacter* Player)
 {
     ActiveMission=Mission; ActivePlayer=Player; CurrentObjective=0;
@@ -20,8 +26,7 @@ void AVirusMissionDirector::BeginMission(UVirusMissionData* Mission, AVirusEXECh
 void AVirusMissionDirector::GenerateMissionSpace()
 {
     if (!ActiveMission || !GetWorld()) return;
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
-    UStaticMesh* Cube=CubeAsset.Succeeded()?CubeAsset.Object:nullptr;
+    UStaticMesh* Cube=BasicCubeMesh;
     if (!Cube) return;
     const int32 Count=FMath::Clamp(ActiveMission->RoomCount,3,24);
     for(int32 I=0;I<Count;I++)
