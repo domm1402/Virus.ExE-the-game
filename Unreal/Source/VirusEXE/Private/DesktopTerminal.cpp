@@ -35,6 +35,27 @@ ADesktopTerminal::ADesktopTerminal()
 void ADesktopTerminal::BeginPlay()
 {
     Super::BeginPlay();
+    if(Programs.IsEmpty())
+    {
+        UVirusMissionData* First=NewObject<UVirusMissionData>(this);
+        First->ProgramId=TEXT("NULL_PROCESS");
+        First->ProgramName=FText::FromString(TEXT("NULL_PROCESS.exe"));
+        First->WorldTitle=FText::FromString(TEXT("THE NULL CORRIDOR"));
+        First->RoomCount=7;
+        First->Objectives.Add({FText::FromString(TEXT("Inspect the corrupted signal")),EVirusObjectiveType::Investigate,1});
+        First->Objectives.Add({FText::FromString(TEXT("Restore the relay nodes")),EVirusObjectiveType::RestoreSystems,2});
+        First->Objectives.Add({FText::FromString(TEXT("Find the exit")),EVirusObjectiveType::Escape,1});
+        Programs.Add(First);
+
+        UVirusMissionData* Second=NewObject<UVirusMissionData>(this);
+        Second->ProgramId=TEXT("LOST_ARCHIVE");
+        Second->ProgramName=FText::FromString(TEXT("LOST_ARCHIVE.exe"));
+        Second->WorldTitle=FText::FromString(TEXT("THE LOST ARCHIVE"));
+        Second->RoomCount=10;
+        Second->Objectives.Add({FText::FromString(TEXT("Search the archive")),EVirusObjectiveType::Investigate,1});
+        Second->Objectives.Add({FText::FromString(TEXT("Contain the anomaly")),EVirusObjectiveType::Contain,1});
+        Programs.Add(Second);
+    }
     ScreenText->SetText(FText::FromString(TEXT("VIRUS.EXE  //  DESKTOP\n\nA new program is installing...")));
     HintText->SetText(FText::FromString(TEXT("[E] CHECK COMPUTER")));
     GetWorldTimerManager().SetTimerForNextTick(this,&ADesktopTerminal::InstallNextProgram);
