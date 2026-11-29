@@ -13,7 +13,10 @@ public:
     void StartNewGame();
     void LoadGame();
     void ShowMainMenu();
+    void SetDifficulty(int32 NewDifficulty) { Difficulty = FMath::Clamp(NewDifficulty,0,3); }
+    float GetDifficultyScale() const { const float Scales[4]={0.75f,1.0f,1.5f,2.0f}; return Scales[Difficulty]; }
 private:
     UPROPERTY() class UVirusEXEMenu* MainMenuWidget;
+    int32 Difficulty = 1;
     void BeginDesktopSession();
 };
