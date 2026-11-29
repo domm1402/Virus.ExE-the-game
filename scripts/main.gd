@@ -867,6 +867,39 @@ func _open_case_journal() -> void:
     body.add_child(_button("Open My Computer", _open_computer))
     body.add_child(_button("Return to Inbox", _open_mail))
 
+func _setup_media_audio() -> void:
+    var stream := AudioStreamGenerator.new()
+    stream.mix_rate = 22050.0
+    stream.buffer_length = 0.5
+    media_audio_player = AudioStreamPlayer.new()
+    media_audio_player.stream = stream
+    media_audio_player.volume_db = -12.0
+    add_child(media_audio_player)
+
+func _process(_delta: float) -> void:
+    if not media_playing or not is_instance_valid(media_audio_player):
+        return
+    if not media_audio_player.playing:
+        media_audio_player.play()
+        media_sample_index = 0
+    var playback := media_audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
+    if playback == null:
+        return
+    var sample_rate := 22050.0
+    var melody := [392.0, 440.0, 523.25, 659.25, 523.25, 440.0, 349.23, 392.0]
+    if selected_track == "Midnight on the Desktop":
+        melody = [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23]
+    elif selected_track == "The Last Login":
+        melody = [329.63, 392.0, 493.88, 392.0, 293.66, 349.23, 440.0, 523.25]
+    var frames_to_fill := playback.get_frames_available()
+    for frame in range(frames_to_fill):
+        var note_index := int(float(media_sample_index) / (sample_rate * 0.22)) % melody.size()
+        var frequency: float = melody[note_index]
+        var phase := TAU * frequency * float(media_sample_index) / sample_rate
+        var sample := sin(phase) * 0.10
+        playback.push_frame(Vector2(sample, sample))
+        media_sample_index += 1
+
 func _open_media_player() -> void:
     var body := _show_window("Windows Media Player", Vector2(520, 390))
     body.add_child(_label("Now playing", 20))
