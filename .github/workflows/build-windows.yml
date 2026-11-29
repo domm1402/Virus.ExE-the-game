@@ -29,6 +29,9 @@ jobs:
       - name: Import project resources
         run: godot --headless --editor --path . --quit
 
+      - name: Smoke-test main scene
+        run: godot --headless --path . --quit-after 5
+
       - name: Export Windows executable
         run: |
           mkdir -p build
