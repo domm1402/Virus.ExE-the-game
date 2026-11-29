@@ -1,15 +1,14 @@
 #include "VirusEXEMenu.h"
 #include "VirusEXEGameMode.h"
+#include "VirusEXECharacter.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/VerticalBox.h"
-#include "Components/VerticalBoxSlot.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Components/Slider.h"
-#include "Components/Spacer.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
-#include "GameFramework/GameUserSettings.h"
+#include "Kismet/KismetSystemLibrary.h"
 
 void UVirusEXEMenu::NativeConstruct()
 {
@@ -38,6 +37,7 @@ void UVirusEXEMenu::AddMenuButton(UVerticalBox* Box, const FText& Label, FName F
     else if (FunctionName == "Settings") Button->OnClicked.AddDynamic(this, &UVirusEXEMenu::OnSettings);
     else if (FunctionName == "Back") Button->OnClicked.AddDynamic(this, &UVirusEXEMenu::OnBack);
     else if (FunctionName == "Quit") Button->OnClicked.AddDynamic(this, &UVirusEXEMenu::OnQuit);
+    else if (FunctionName == "Discord") Button->SetIsEnabled(false);
 }
 void UVirusEXEMenu::ShowMain()
 {
@@ -68,14 +68,14 @@ void UVirusEXEMenu::ShowSettings()
     Sens->OnValueChanged.AddDynamic(this, &UVirusEXEMenu::OnSensitivityChanged);
     RootMenu->AddChildToVerticalBox(Sens);
     UTextBlock* VolumeLabel = WidgetTree->ConstructWidget<UTextBlock>();
-    VolumeLabel->SetText(FText::FromString(TEXT("Master volume (UI preview)")));
+    VolumeLabel->SetText(FText::FromString(TEXT("Master volume (preview control)")));
     RootMenu->AddChildToVerticalBox(VolumeLabel);
     USlider* Volume = WidgetTree->ConstructWidget<USlider>();
     Volume->SetValue(1.0f);
     Volume->OnValueChanged.AddDynamic(this, &UVirusEXEMenu::OnVolumeChanged);
     RootMenu->AddChildToVerticalBox(Volume);
     UTextBlock* Display = WidgetTree->ConstructWidget<UTextBlock>();
-    Display->SetText(FText::FromString(TEXT("Graphics: use Settings > Video in the next build\nControls: WASD move  |  Mouse look  |  E interact\nKey rebinding and full graphics presets are planned.")));
+    Display->SetText(FText::FromString(TEXT("Controls: WASD move | Mouse look | E interact\nKey rebinding and graphics presets are not wired yet.")));
     RootMenu->AddChildToVerticalBox(Display);
     AddMenuButton(RootMenu, FText::FromString(TEXT("BACK")), "Back");
 }
@@ -86,7 +86,7 @@ void UVirusEXEMenu::OnBack() { ShowMain(); }
 void UVirusEXEMenu::OnQuit() { if (APlayerController* PC=GetOwningPlayer()) UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false); }
 void UVirusEXEMenu::OnSensitivityChanged(float Value)
 {
-    if (APlayerController* PC=GetOwningPlayer()) if (APawn* Pawn=PC->GetPawn())
-        if (class AVirusEXECharacter* Character=Cast<AVirusEXECharacter>(Pawn)) Character->SetMouseSensitivity(FMath::Lerp(0.2f,2.5f,Value));
+    if (APlayerController* PC=GetOwningPlayer()) if (AVirusEXECharacter* Character=Cast<AVirusEXECharacter>(PC->GetPawn()))
+        Character->SetMouseSensitivity(FMath::Lerp(0.2f,2.5f,Value));
 }
 void UVirusEXEMenu::OnVolumeChanged(float Value) { if (GEngine) GEngine->AddOnScreenDebugMessage(-1,0.5f,FColor::White,FString::Printf(TEXT("Volume: %d%%"),FMath::RoundToInt(Value*100))); }
