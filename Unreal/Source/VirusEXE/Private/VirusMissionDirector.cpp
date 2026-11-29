@@ -23,7 +23,7 @@ void AVirusMissionDirector::BeginMission(UVirusMissionData* Mission, AVirusEXECh
     ObjectiveProgress.Init(0,Mission->Objectives.Num());
     ObjectiveTargets.SetNum(Mission->Objectives.Num());
     float DifficultyScale=1.0f;
-    if(AVirusEXEGameMode* GM=GetWorld()->GetAuthGameMode<AVirusEXEGameMode>()) DifficultyScale=GM->GetDifficultyScale();
+    if(AVirusEXEGameMode* GM=Cast<AVirusEXEGameMode>(GetWorld()->GetAuthGameMode())) DifficultyScale=GM->GetDifficultyScale();
     for(int32 I=0;I<Mission->Objectives.Num();++I) ObjectiveTargets[I]=FMath::Max(1,FMath::CeilToInt(Mission->Objectives[I].RequiredProgress*DifficultyScale));
     GenerateMissionSpace();
     UpdateObjectiveDisplay();
