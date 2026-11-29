@@ -21,7 +21,7 @@ var current_app := "desktop"
 var event_count := 0
 var selected_file := ""
 var log_lines: Array[String] = ["08:00 — Welcome to your new PC.", "08:01 — Windows XP is ready."]
-var tasks: Array[String] = ["Read the welcome email", "Check the strange attachment", "Run a full antivirus scan"]
+var tasks: Array[String] = ["Read the welcome email", "Check the strange attachment", "Run a full antivirus scan", "Spot the phishing email", "Restore antivirus protection", "Reconnect the Wi-Fi"]
 var completed: Array[String] = []
 var desktop: Control
 var app_layer: PanelContainer
@@ -337,7 +337,7 @@ func _visit_site(url: String, result: RichTextLabel) -> void:
     elif browser_url.contains("downloads.local"):
         result.append_text("[font_size=22]Download Center[/font_size]\n\n")
         result.append_text("Choose a fictional download to add to your in-game Downloads folder.\n\n")
-        for pack in ["FREE_CODEC.exe", "PC_SPEED_BOOSTER.exe", "FUNNY_SCREENSAVER.scr", "GAME_PATCH_2007.exe"]:
+        for pack in ["FREE_CODEC.exe", "PC_SPEED_BOOSTER.exe", "FUNNY_SCREENSAVER.scr", "GAME_PATCH_2007.exe", "FLASH_PLAYER_UPDATE.exe", "WALLPAPER_PACK.scr", "CHAT_EMOTICONS.exe", "DRIVER_FIX_TOOL.exe"]:
             result.append_text("• " + pack + " — Unknown publisher\n")
             result.add_child(_button("Download " + pack, func(): _add_fake_download(pack), 250))
         result.append_text("\n[color=#777777]Downloads are pretend game items, not real files.[/color]")
@@ -433,6 +433,7 @@ func _open_security() -> void:
     body.add_child(_button("Run full system scan", _run_scan, 220))
     body.add_child(_button("Restore antivirus service", _restore_antivirus, 220))
     body.add_child(_button("Reconnect Wi-Fi", _restore_wifi, 220))
+    body.add_child(_button("Use System Restore", _system_restore, 220))
     body.add_child(_label("All security actions are simulated inside this game. No real settings are changed.", 11))
 
 func _run_scan() -> void:
@@ -474,6 +475,17 @@ func _restore_wifi() -> void:
     wifi = true
     _log("Wi-Fi connection restored.")
     _complete("Reconnect the Wi-Fi")
+    _open_security()
+    _refresh_hud()
+
+func _system_restore() -> void:
+    infection = maxi(0, infection - 18)
+    suspicion = maxi(0, suspicion - 10)
+    antivirus = true
+    wifi = true
+    _log("System Restore rolled the fictional PC back to yesterday's checkpoint.")
+    _complete("Restore the computer using System Restore")
+    _alert("System Restore", "The game PC has been restored to a previous safe state. Your real computer is unchanged.")
     _open_security()
     _refresh_hud()
 
