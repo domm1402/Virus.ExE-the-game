@@ -691,9 +691,9 @@ func _check_objective_set() -> void:
 func _generate_next_objective_set() -> void:
     objective_set += 1
     var templates := ["Search the web for", "Inspect the website", "Review the download page", "Download a file from", "Run a scan after", "Read the forum thread about"]
-    var first := objective_sites[(objective_set * 7 + 2) % objective_sites.size()]
-    var second := objective_sites[(objective_set * 5 + 3) % objective_sites.size()]
-    var third := objective_sites[(objective_set * 9 + 1) % objective_sites.size()]
+    var first: String = objective_sites[(objective_set * 7 + 2) % objective_sites.size()]
+    var second: String = objective_sites[(objective_set * 5 + 3) % objective_sites.size()]
+    var third: String = objective_sites[(objective_set * 9 + 1) % objective_sites.size()]
     var batch := [
         templates[objective_set % templates.size()] + " " + first + " #" + str(objective_set),
         templates[(objective_set + 2) % templates.size()] + " " + second + " #" + str(objective_set),
