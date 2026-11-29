@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Components/ComboBoxString.h"
 #include "VirusEXEMenu.generated.h"
 
 class UVerticalBox;
@@ -19,8 +20,8 @@ protected:
     UFUNCTION() void OnQuit();
     UFUNCTION() void OnSensitivityChanged(float Value);
     UFUNCTION() void OnVolumeChanged(float Value);
-    UFUNCTION() void OnGraphicsChanged(FString Value);
-    UFUNCTION() void OnDifficultyChanged(FString Value);
+    UFUNCTION() void OnGraphicsChanged(FString Value, ESelectInfo::Type SelectionType);
+    UFUNCTION() void OnDifficultyChanged(FString Value, ESelectInfo::Type SelectionType);
 private:
     UVerticalBox* RootMenu = nullptr;
     AVirusEXEGameMode* GetGameMode() const;
