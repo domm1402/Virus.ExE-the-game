@@ -34,6 +34,10 @@ var desktop_icons: VBoxContainer
 var timer: Timer
 var popup_layer: CanvasLayer
 var scan_running := false
+var dragging_window := false
+var drag_offset := Vector2.ZERO
+var notes_text := "My notes from the old computer...\n\nRemember: never trust urgent pop-ups."
+var calculator_display := "0"
 var browser_url := "http://home.local"
 var objective_set := 0
 var lifetime_objectives := 3
@@ -123,6 +127,8 @@ func _build_desktop() -> void:
     _icon("🗑", "Recycle Bin", _open_recycle)
     _icon("📋", "To-do list", _open_tasks)
     _icon("📦", "Downloads", _open_downloads)
+    _icon("📝", "Notepad", _open_notepad)
+    _icon("📊", "Event Viewer", _open_event_viewer)
     var hud := PanelContainer.new()
     hud.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
     hud.offset_top = -48
@@ -191,6 +197,8 @@ func _show_window(title: String, size := Vector2(720, 500)) -> VBoxContainer:
     panel.add_child(outer)
     var title_bar := PanelContainer.new()
     title_bar.add_theme_stylebox_override("panel", _style_box(Color("#1765c1"), Color("#6ea7e8")))
+    title_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+    title_bar.gui_input.connect(_on_titlebar_input.bind(panel))
     var top := HBoxContainer.new()
     var name := _label("🪟 " + title, 18, Color.WHITE)
     name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -224,6 +232,10 @@ func _open_start() -> void:
     body.add_child(_button("Security Center", _open_security))
     body.add_child(_button("To-do list", _open_tasks))
     body.add_child(_button("Downloads", _open_downloads))
+    body.add_child(_button("Notepad", _open_notepad))
+    body.add_child(_button("Calculator", _open_calculator))
+    body.add_child(_button("Event Viewer", _open_event_viewer))
+    body.add_child(_button("Help and Safety Guide", _open_help))
     body.add_child(_button("Shut down", _shutdown))
 
 func _open_computer() -> void:
@@ -617,6 +629,91 @@ func _refresh_hud() -> void:
                 break
         task_box.append_text("\n[b]Generated: %d objectives[/b]" % lifetime_objectives)
         task_box.append_text("\n[b]Threat: %d%%[/b]" % infection)
+
+func _on_titlebar_input(event: InputEvent, panel: Control) -> void:
+    if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+        dragging_window = event.pressed
+        if dragging_window:
+            drag_offset = get_global_mouse_position() - panel.position
+    elif event is InputEventMouseMotion and dragging_window:
+        panel.position = get_global_mouse_position() - drag_offset
+
+func _open_notepad() -> void:
+    var body := _show_window("Notepad", Vector2(620, 440))
+    body.add_child(_label("Untitled — Notepad", 16))
+    var editor := TextEdit.new()
+    editor.text = notes_text
+    editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    editor.placeholder_text = "Type your notes here..."
+    body.add_child(editor)
+    body.add_child(_button("Save notes", func():
+        notes_text = editor.text
+        _log("Your notes were saved in this game session.")
+        _alert("Notepad", "Notes saved in the current game session only.")
+    ))
+    body.add_child(_label("Notes are stored only while this game is running.", 11, Color("#666666")))
+
+func _open_calculator() -> void:
+    var body := _show_window("Calculator", Vector2(380, 360))
+    body.add_child(_label("Simple desktop calculator", 16))
+    var display := LineEdit.new()
+    display.text = calculator_display
+    display.placeholder_text = "Example: 12 + 7"
+    body.add_child(display)
+    var output := _label("Enter a simple sum using +, -, * or /.", 13)
+    body.add_child(output)
+    body.add_child(_button("Calculate", func():
+        var expression := display.text.strip_edges()
+        var operator := ""
+        for candidate in ["+", "-", "*", "/"]:
+            if expression.contains(candidate):
+                operator = candidate
+                break
+        if operator == "":
+            output.text = "Use two numbers and one operator."
+            return
+        var parts := expression.split(operator)
+        if parts.size() != 2 or not parts[0].strip_edges().is_valid_float() or not parts[1].strip_edges().is_valid_float():
+            output.text = "Please enter a valid simple calculation."
+            return
+        var a := parts[0].strip_edges().to_float()
+        var b := parts[1].strip_edges().to_float()
+        if operator == "/" and b == 0:
+            output.text = "Cannot divide by zero."
+            return
+        var answer := a + b if operator == "+" else (a - b if operator == "-" else (a * b if operator == "*" else a / b))
+        output.text = "Result: " + str(answer)
+        calculator_display = str(answer)
+    ))
+    body.add_child(_button("Clear", func(): display.text = ""; output.text = "Ready."))
+
+func _open_event_viewer() -> void:
+    var body := _show_window("Event Viewer", Vector2(760, 500))
+    body.add_child(_label("System events — Application and Security", 18))
+    var viewer := RichTextLabel.new()
+    viewer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    viewer.bbcode_enabled = true
+    for line in log_lines:
+        viewer.append_text("[color=#245edb]" + line + "[/color]\n")
+    body.add_child(viewer)
+    body.add_child(_button("Refresh events", _open_event_viewer))
+    body.add_child(_label("All events are fictional entries generated by the game.", 11, Color("#666666")))
+
+func _open_help() -> void:
+    var body := _show_window("Windows Help and Support", Vector2(660, 460))
+    body.add_child(_label("Keep your computer safe", 22))
+    body.add_child(_label("A few hints from the previous owner:", 14))
+    for hint in [
+        "• Check the sender before opening unexpected email attachments.",
+        "• Look carefully at website addresses before entering account details.",
+        "• Unknown publishers and urgent download prompts are warning signs.",
+        "• Use Security Center to scan and restore protection.",
+        "• If the network or antivirus stops, repair it from Security Center.",
+        "• The threat meter and all infection effects are only part of this game."
+    ]:
+        body.add_child(_label(hint, 14))
+    body.add_child(_button("Open Security Center", _open_security))
+    body.add_child(_button("View current objectives", _open_tasks))
 
 func _shutdown() -> void:
     running = false
