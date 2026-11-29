@@ -23,5 +23,6 @@ protected:
     int32 CurrentObjective = 0;
     void GenerateMissionSpace();
     void UpdateObjectiveDisplay();
+    void SpawnCurrentObjectiveNode();
     void CompleteMission();
 };
