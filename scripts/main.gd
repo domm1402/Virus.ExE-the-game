@@ -867,7 +867,7 @@ func _load_game() -> void:
 func _open_control_panel() -> void:
     var body := _show_window("Control Panel", Vector2(620, 460))
     body.add_child(_label("Pick a desktop setting", 21))
-    body.add_child(_button("Blue XP wallpaper", func(): BG = Color("#62a9e8"); _log("Blue desktop theme selected.")))
+    body.add_child(_button("Blue XP wallpaper", func(): _set_wallpaper(Color("#62a9e8"), Color("#78b84b"), Color("#4b9638"))))
     body.add_child(_button("Classic green hills", func(): _set_wallpaper(Color("#62a9e8"), Color("#78b84b"), Color("#4b9638"))))
     body.add_child(_button("Night mode", func(): _set_wallpaper(Color("#18243d"), Color("#263c59"), Color("#111827"))))
     body.add_child(_button("Restore default theme", func(): _set_wallpaper(Color("#62a9e8"), Color("#78b84b"), Color("#4b9638"))))
