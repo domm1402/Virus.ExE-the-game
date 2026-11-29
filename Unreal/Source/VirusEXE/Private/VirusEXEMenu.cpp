@@ -6,7 +6,9 @@
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Components/Slider.h"
+#include "Components/ComboBoxString.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/GameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 
@@ -67,16 +69,32 @@ void UVirusEXEMenu::ShowSettings()
     Sens->SetValue(0.5f);
     Sens->OnValueChanged.AddDynamic(this, &UVirusEXEMenu::OnSensitivityChanged);
     RootMenu->AddChildToVerticalBox(Sens);
+    UTextBlock* GraphicsLabel = WidgetTree->ConstructWidget<UTextBlock>();
+    GraphicsLabel->SetText(FText::FromString(TEXT("Graphics quality")));
+    RootMenu->AddChildToVerticalBox(GraphicsLabel);
+    UComboBoxString* Graphics = WidgetTree->ConstructWidget<UComboBoxString>();
+    Graphics->AddOption(TEXT("Low")); Graphics->AddOption(TEXT("Medium")); Graphics->AddOption(TEXT("High")); Graphics->AddOption(TEXT("Epic"));
+    Graphics->SetSelectedOption(TEXT("High"));
+    Graphics->OnSelectionChanged.AddDynamic(this,&UVirusEXEMenu::OnGraphicsChanged);
+    RootMenu->AddChildToVerticalBox(Graphics);
+    UTextBlock* DifficultyLabel = WidgetTree->ConstructWidget<UTextBlock>();
+    DifficultyLabel->SetText(FText::FromString(TEXT("Difficulty")));
+    RootMenu->AddChildToVerticalBox(DifficultyLabel);
+    UComboBoxString* Difficulty = WidgetTree->ConstructWidget<UComboBoxString>();
+    Difficulty->AddOption(TEXT("Easy")); Difficulty->AddOption(TEXT("Medium")); Difficulty->AddOption(TEXT("Hard")); Difficulty->AddOption(TEXT("Nightmare"));
+    Difficulty->SetSelectedOption(TEXT("Medium"));
+    Difficulty->OnSelectionChanged.AddDynamic(this,&UVirusEXEMenu::OnDifficultyChanged);
+    RootMenu->AddChildToVerticalBox(Difficulty);
     UTextBlock* VolumeLabel = WidgetTree->ConstructWidget<UTextBlock>();
-    VolumeLabel->SetText(FText::FromString(TEXT("Master volume (preview control)")));
+    VolumeLabel->SetText(FText::FromString(TEXT("Master volume (UI preview only)")));
     RootMenu->AddChildToVerticalBox(VolumeLabel);
     USlider* Volume = WidgetTree->ConstructWidget<USlider>();
     Volume->SetValue(1.0f);
     Volume->OnValueChanged.AddDynamic(this, &UVirusEXEMenu::OnVolumeChanged);
     RootMenu->AddChildToVerticalBox(Volume);
-    UTextBlock* Display = WidgetTree->ConstructWidget<UTextBlock>();
-    Display->SetText(FText::FromString(TEXT("Controls: WASD move | Mouse look | E interact\nKey rebinding and graphics presets are not wired yet.")));
-    RootMenu->AddChildToVerticalBox(Display);
+    UTextBlock* Controls = WidgetTree->ConstructWidget<UTextBlock>();
+    Controls->SetText(FText::FromString(TEXT("Controls: WASD move | Mouse look | E interact\nCustom key rebinding is not implemented yet.")));
+    RootMenu->AddChildToVerticalBox(Controls);
     AddMenuButton(RootMenu, FText::FromString(TEXT("BACK")), "Back");
 }
 void UVirusEXEMenu::OnNewGame() { if (AVirusEXEGameMode* GM=GetGameMode()) GM->StartNewGame(); }
@@ -90,3 +108,17 @@ void UVirusEXEMenu::OnSensitivityChanged(float Value)
         Character->SetMouseSensitivity(FMath::Lerp(0.2f,2.5f,Value));
 }
 void UVirusEXEMenu::OnVolumeChanged(float Value) { if (GEngine) GEngine->AddOnScreenDebugMessage(-1,0.5f,FColor::White,FString::Printf(TEXT("Volume: %d%%"),FMath::RoundToInt(Value*100))); }
+void UVirusEXEMenu::OnGraphicsChanged(FString Value)
+{
+    if(UGameUserSettings* Settings=GEngine?GEngine->GetGameUserSettings():nullptr)
+    {
+        int32 Quality=Value==TEXT("Low")?0:(Value==TEXT("Medium")?1:(Value==TEXT("High")?2:3));
+        Settings->SetOverallScalabilityLevel(Quality);
+        Settings->ApplySettings(false);
+    }
+}
+void UVirusEXEMenu::OnDifficultyChanged(FString Value)
+{
+    if(AVirusEXEGameMode* GM=GetGameMode())
+        GM->SetDifficulty(Value==TEXT("Easy")?0:(Value==TEXT("Medium")?1:(Value==TEXT("Hard")?2:3)));
+}
