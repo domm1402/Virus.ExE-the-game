@@ -5,6 +5,11 @@
 #include "VirusEXESaveGame.h"
 #include "Engine/World.h"
 #include "Engine/PlayerStart.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/PointLight.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "UObject/ConstructorHelpers.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -15,7 +20,19 @@ AVirusEXEGameMode::AVirusEXEGameMode()
 void AVirusEXEGameMode::StartPlay()
 {
     Super::StartPlay();
-    if(GetWorld()) GetWorld()->SpawnActor<APlayerStart>(FVector(0,0,110),FRotator::ZeroRotator);
+    if(GetWorld())
+    {
+        static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
+        if(CubeAsset.Succeeded())
+        {
+            AStaticMeshActor* Floor=GetWorld()->SpawnActor<AStaticMeshActor>(FVector(0,0,-25),FRotator::ZeroRotator);
+            if(Floor) { Floor->GetStaticMeshComponent()->SetStaticMesh(CubeAsset.Object); Floor->SetActorScale3D(FVector(24,18,0.5f)); }
+            AStaticMeshActor* BackWall=GetWorld()->SpawnActor<AStaticMeshActor>(FVector(900,0,260),FRotator::ZeroRotator);
+            if(BackWall) { BackWall->GetStaticMeshComponent()->SetStaticMesh(CubeAsset.Object); BackWall->SetActorScale3D(FVector(0.5f,18,5)); }
+        }
+        APointLight* RoomLight=GetWorld()->SpawnActor<APointLight>(FVector(250,0,330),FRotator::ZeroRotator);
+        if(RoomLight) { RoomLight->GetLightComponent()->SetIntensity(5200.0f); RoomLight->GetLightComponent()->SetAttenuationRadius(1800.0f); }
+    }
     ShowMainMenu();
 }
 void AVirusEXEGameMode::ShowMainMenu()
