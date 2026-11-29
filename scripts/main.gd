@@ -473,7 +473,7 @@ func _open_downloads() -> void:
     for pack in fake_downloads:
         body.add_child(_label("📦  " + pack + "  |  Unknown publisher", 14))
         body.add_child(_button("Run " + pack, func(): _run_fake_download(pack), 240))
-        body.add_child(_button("Delete " + pack, func(): fake_downloads.erase(pack); _open_downloads(), 240))
+        body.add_child(_button("Delete " + pack, func(): _delete_fake_download(pack), 240))
     body.add_child(_label("These are simulated game objects. Nothing is saved to your real Downloads folder.", 11))
 
 func _run_fake_download(pack: String) -> void:
@@ -604,9 +604,39 @@ func _system_restore() -> void:
     _refresh_hud()
 
 func _open_recycle() -> void:
-    var body := _show_window("Recycle Bin", Vector2(500, 320))
-    body.add_child(_label("The bin is empty. No real files are stored here.", 16))
-    body.add_child(_button("Close", _show_desktop))
+    var body := _show_window("Recycle Bin", Vector2(560, 420))
+    body.add_child(_label("Deleted game downloads", 18))
+    if deleted_downloads.is_empty():
+        body.add_child(_label("The Recycle Bin is empty.", 15))
+    for item in deleted_downloads:
+        var row := HBoxContainer.new()
+        row.add_child(_label("🗑  " + item, 14))
+        row.add_spacer(false)
+        row.add_child(_button("Restore", func(): _restore_fake_download(item), 100))
+        body.add_child(row)
+    if not deleted_downloads.is_empty():
+        body.add_child(_button("Empty Recycle Bin", _empty_recycle_bin, 190))
+    body.add_child(_label("Only fictional items can appear here. Real files are never touched.", 11, Color("#666666")))
+
+func _delete_fake_download(item: String) -> void:
+    fake_downloads.erase(item)
+    if not deleted_downloads.has(item):
+        deleted_downloads.append(item)
+    _log(item + " moved to the in-game Recycle Bin.")
+    _open_downloads()
+
+func _restore_fake_download(item: String) -> void:
+    deleted_downloads.erase(item)
+    if not fake_downloads.has(item):
+        fake_downloads.append(item)
+    _log(item + " restored from the in-game Recycle Bin.")
+    _open_recycle()
+
+func _empty_recycle_bin() -> void:
+    var removed_count := deleted_downloads.size()
+    deleted_downloads.clear()
+    _log("In-game Recycle Bin emptied (" + str(removed_count) + " fictional items).")
+    _open_recycle()
 
 func _open_tasks() -> void:
     var body := _show_window("Mission Checklist", Vector2(620, 500))
@@ -999,7 +1029,10 @@ func _save_game() -> void:
         "search_history": search_history,
         "log_lines": log_lines,
         "notes_text": notes_text,
-        "clues": clues
+        "clues": clues,
+        "deleted_downloads": deleted_downloads,
+        "selected_track": selected_track,
+        "simulated_processes": simulated_processes
     }
     var file := FileAccess.open("user://virus_exe_save.json", FileAccess.WRITE)
     if file == null:
@@ -1036,6 +1069,9 @@ func _load_game() -> void:
     tasks.assign(parsed.get("tasks", []))
     completed.assign(parsed.get("completed", []))
     fake_downloads.assign(parsed.get("fake_downloads", []))
+    deleted_downloads.assign(parsed.get("deleted_downloads", []))
+    selected_track = str(parsed.get("selected_track", selected_track))
+    simulated_processes = parsed.get("simulated_processes", simulated_processes)
     search_history.assign(parsed.get("search_history", []))
     log_lines.assign(parsed.get("log_lines", []))
     notes_text = str(parsed.get("notes_text", ""))
