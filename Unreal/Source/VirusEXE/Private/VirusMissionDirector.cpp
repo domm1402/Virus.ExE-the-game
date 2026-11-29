@@ -63,7 +63,7 @@ void AVirusMissionDirector::AddObjectiveProgress(EVirusObjectiveType Type,int32 
     if(!ActiveMission || !ActiveMission->Objectives.IsValidIndex(CurrentObjective)) return;
     const FVirusObjective& Objective=ActiveMission->Objectives[CurrentObjective];
     if(Objective.Type!=Type) return;
-    ObjectiveProgress[CurrentObjective]=FMath::Min(Objective.RequiredProgress,ObjectiveProgress[CurrentObjective]+FMath::Max(1,Amount));
+    ObjectiveProgress[CurrentObjective]=FMath::Min(ObjectiveTargets[CurrentObjective],ObjectiveProgress[CurrentObjective]+FMath::Max(1,Amount));
     if(ObjectiveProgress[CurrentObjective]>=ObjectiveTargets[CurrentObjective])
     {
         ++CurrentObjective;
