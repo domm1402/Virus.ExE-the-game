@@ -28,7 +28,7 @@ void AVirusEXEGameMode::StartPlay()
             AStaticMeshActor* Floor=GetWorld()->SpawnActor<AStaticMeshActor>(FVector(0,0,-25),FRotator::ZeroRotator);
             if(Floor) { Floor->GetStaticMeshComponent()->SetStaticMesh(CubeMesh); Floor->SetActorScale3D(FVector(24,18,0.5f)); }
             AStaticMeshActor* BackWall=GetWorld()->SpawnActor<AStaticMeshActor>(FVector(900,0,260),FRotator::ZeroRotator);
-            if(BackWall) { BackWall->GetStaticMeshComponent()->SetStaticMesh(CubeAsset.Object); BackWall->SetActorScale3D(FVector(0.5f,18,5)); }
+            if(BackWall) { BackWall->GetStaticMeshComponent()->SetStaticMesh(CubeMesh); BackWall->SetActorScale3D(FVector(0.5f,18,5)); }
         }
         APointLight* RoomLight=GetWorld()->SpawnActor<APointLight>(FVector(250,0,330),FRotator::ZeroRotator);
         if(RoomLight) { RoomLight->GetLightComponent()->SetIntensity(5200.0f); RoomLight->GetLightComponent()->SetAttenuationRadius(1800.0f); }
