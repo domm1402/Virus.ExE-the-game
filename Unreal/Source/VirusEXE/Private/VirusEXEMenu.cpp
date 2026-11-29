@@ -42,7 +42,8 @@ void UVirusEXEMenu::AddMenuButton(UVerticalBox* Box, const FText& Label, FName F
     Text->SetJustification(ETextJustify::Center);
     Button->AddChild(Text);
     Box->AddChildToVerticalBox(Button);
-    if (FunctionName == "New") Button->OnClicked.AddDynamic(this, &UVirusEXEMenu::OnNewGame);
+    if (FunctionName == "Start") Button->OnClicked.AddDynamic(this, &UVirusEXEMenu::OnStartGame);
+    else if (FunctionName == "New") Button->OnClicked.AddDynamic(this, &UVirusEXEMenu::OnNewGame);
     else if (FunctionName == "Load") Button->OnClicked.AddDynamic(this, &UVirusEXEMenu::OnLoadGame);
     else if (FunctionName == "Settings") Button->OnClicked.AddDynamic(this, &UVirusEXEMenu::OnSettings);
     else if (FunctionName == "Back") Button->OnClicked.AddDynamic(this, &UVirusEXEMenu::OnBack);
@@ -57,7 +58,8 @@ void UVirusEXEMenu::ShowMain()
     Title->SetText(FText::FromString(TEXT("V I R U S . E X E")));
     Title->SetJustification(ETextJustify::Center);
     RootMenu->AddChildToVerticalBox(Title);
-    AddMenuButton(RootMenu, FText::FromString(TEXT("START GAME  /  NEW GAME")), "New");
+    AddMenuButton(RootMenu, FText::FromString(TEXT("START GAME")), "Start");
+    AddMenuButton(RootMenu, FText::FromString(TEXT("NEW GAME")), "New");
     AddMenuButton(RootMenu, FText::FromString(TEXT("LOAD GAME")), "Load");
     AddMenuButton(RootMenu, FText::FromString(TEXT("SETTINGS")), "Settings");
     AddMenuButton(RootMenu, FText::FromString(TEXT("DISCORD  (COMING SOON)")), "Discord");
@@ -105,6 +107,7 @@ void UVirusEXEMenu::ShowSettings()
     RootMenu->AddChildToVerticalBox(Controls);
     AddMenuButton(RootMenu, FText::FromString(TEXT("BACK")), "Back");
 }
+void UVirusEXEMenu::OnStartGame() { if (AVirusEXEGameMode* GM=GetGameMode()) GM->LoadGame(); }
 void UVirusEXEMenu::OnNewGame() { if (AVirusEXEGameMode* GM=GetGameMode()) GM->StartNewGame(); }
 void UVirusEXEMenu::OnLoadGame() { if (AVirusEXEGameMode* GM=GetGameMode()) GM->LoadGame(); }
 void UVirusEXEMenu::OnSettings() { ShowSettings(); }
