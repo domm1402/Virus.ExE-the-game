@@ -302,25 +302,31 @@ func _show_desktop() -> void:
     _refresh_hud()
 
 func _open_start() -> void:
-    var body := _show_window("Start Menu", Vector2(360, 440))
+    var body := _show_window("Start Menu", Vector2(380, 520))
     body.add_child(_label("Welcome back.", 22))
     body.add_child(_label("Choose an application:"))
-    body.add_child(_button("My Computer", _open_computer))
-    body.add_child(_button("Internet Explorer", _open_browser))
-    body.add_child(_button("Outlook Express", _open_mail))
-    body.add_child(_button("Security Center", _open_security))
-    body.add_child(_button("To-do list", _open_tasks))
-    body.add_child(_button("Downloads", _open_downloads))
-    body.add_child(_button("Notepad", _open_notepad))
-    body.add_child(_button("Calculator", _open_calculator))
-    body.add_child(_button("Event Viewer", _open_event_viewer))
-    body.add_child(_button("Help and Safety Guide", _open_help))
-    body.add_child(_button("Save Game", _save_game))
-    body.add_child(_button("Load Game", _load_game))
-    body.add_child(_button("Control Panel", _open_control_panel))
-    body.add_child(_button("Case Journal", _open_case_journal))
-    body.add_child(_button("Media Player", _open_media_player))
-    body.add_child(_button("Shut down", _shutdown))
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    body.add_child(scroll)
+    var menu := VBoxContainer.new()
+    menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(menu)
+    menu.add_child(_button("My Computer", _open_computer))
+    menu.add_child(_button("Internet Explorer", _open_browser))
+    menu.add_child(_button("Outlook Express", _open_mail))
+    menu.add_child(_button("Security Center", _open_security))
+    menu.add_child(_button("To-do list", _open_tasks))
+    menu.add_child(_button("Downloads", _open_downloads))
+    menu.add_child(_button("Notepad", _open_notepad))
+    menu.add_child(_button("Calculator", _open_calculator))
+    menu.add_child(_button("Event Viewer", _open_event_viewer))
+    menu.add_child(_button("Help and Safety Guide", _open_help))
+    menu.add_child(_button("Save Game", _save_game))
+    menu.add_child(_button("Load Game", _load_game))
+    menu.add_child(_button("Control Panel", _open_control_panel))
+    menu.add_child(_button("Case Journal", _open_case_journal))
+    menu.add_child(_button("Media Player", _open_media_player))
+    menu.add_child(_button("Shut down", _shutdown))
 
 func _open_computer() -> void:
     current_app = "computer"
@@ -595,13 +601,19 @@ func _open_recycle() -> void:
     body.add_child(_button("Close", _show_desktop))
 
 func _open_tasks() -> void:
-    var body := _show_window("Mission Checklist", Vector2(560, 430))
+    var body := _show_window("Mission Checklist", Vector2(620, 500))
     body.add_child(_label("SURVIVE THE WEEK", 22))
     body.add_child(_label("Complete objectives, identify scams and keep the PC stable.", 13))
     body.add_child(_label("Objective sets completed: " + str(objective_set) + "  |  Total generated: " + str(lifetime_objectives), 13, GREEN))
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    body.add_child(scroll)
+    var list := VBoxContainer.new()
+    list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(list)
     for t in tasks:
         var mark := "✓" if completed.has(t) else "□"
-        body.add_child(_label(mark + "  " + t, 15, GREEN if completed.has(t) else DARK))
+        list.add_child(_label(mark + "  " + t, 15, GREEN if completed.has(t) else DARK))
     body.add_child(_label("Days survived: " + str(day - 1) + " / 7", 16))
     body.add_child(_button("Back to desktop", _show_desktop))
 
