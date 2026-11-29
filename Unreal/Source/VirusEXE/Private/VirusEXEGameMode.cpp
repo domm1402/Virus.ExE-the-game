@@ -7,7 +7,6 @@
 #include "Engine/PlayerStart.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
-#include "UObject/ConstructorHelpers.h"
 
 AVirusEXEGameMode::AVirusEXEGameMode()
 {
@@ -24,7 +23,7 @@ void AVirusEXEGameMode::ShowMainMenu()
     APlayerController* PC=UGameplayStatics::GetPlayerController(this,0);
     if(!PC) return;
     if(!MainMenuWidget) MainMenuWidget=CreateWidget<UVirusEXEMenu>(PC,UVirusEXEMenu::StaticClass());
-    if(MainMenuWidget) { MainMenuWidget->AddToViewport(100); }
+    if(MainMenuWidget) MainMenuWidget->AddToViewport(100);
     PC->bShowMouseCursor=true;
     PC->SetInputMode(FInputModeUIOnly());
 }
@@ -47,6 +46,7 @@ void AVirusEXEGameMode::BeginDesktopSession()
     PC->bShowMouseCursor=false;
     PC->SetInputMode(FInputModeGameOnly());
     if(APawn* Pawn=PC->GetPawn()) Pawn->SetActorLocation(FVector(0,0,110));
-    if(GetWorld() && !GetWorld()->GetActorOfClass(ADesktopTerminal::StaticClass()))
-        GetWorld()->SpawnActor<ADesktopTerminal>(FVector(550,0,80),FRotator(0,180,0));
+    TArray<AActor*> Existing;
+    UGameplayStatics::GetAllActorsOfClass(this,ADesktopTerminal::StaticClass(),Existing);
+    if(Existing.IsEmpty() && GetWorld()) GetWorld()->SpawnActor<ADesktopTerminal>(FVector(550,0,80),FRotator(0,180,0));
 }
