@@ -10,6 +10,7 @@ class VIRUSEXE_API AVirusEXEGameMode : public AGameModeBase
 public:
     AVirusEXEGameMode();
     virtual void StartPlay() override;
+    void StartGame();
     void StartNewGame();
     void LoadGame();
     void ShowMainMenu();
