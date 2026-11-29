@@ -26,8 +26,8 @@ void AVirusEXECharacter::SetupPlayerInputComponent(UInputComponent* Input)
 }
 void AVirusEXECharacter::MoveForward(float V) { if (Controller && FMath::Abs(V)>KINDA_SMALL_NUMBER) AddMovementInput(GetActorForwardVector(),V); }
 void AVirusEXECharacter::MoveRight(float V) { if (Controller && FMath::Abs(V)>KINDA_SMALL_NUMBER) AddMovementInput(GetActorRightVector(),V); }
-void AVirusEXECharacter::LookUp(float V) { AddControllerPitchInput(V); }
-void AVirusEXECharacter::Turn(float V) { AddControllerYawInput(V); }
+void AVirusEXECharacter::LookUp(float V) { AddControllerPitchInput(V*MouseSensitivity); }
+void AVirusEXECharacter::Turn(float V) { AddControllerYawInput(V*MouseSensitivity); }
 void AVirusEXECharacter::SetInteractionEnabled(bool bEnabled) { bCanInteract = bEnabled; }
 void AVirusEXECharacter::Interact()
 {
