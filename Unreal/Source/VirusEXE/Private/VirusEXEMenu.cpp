@@ -3,6 +3,8 @@
 #include "VirusEXECharacter.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/VerticalBox.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Components/Slider.h"
@@ -16,8 +18,14 @@ void UVirusEXEMenu::NativeConstruct()
 {
     Super::NativeConstruct();
     if (!WidgetTree) return;
+    UCanvasPanel* Canvas = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("MenuCanvas"));
     UVerticalBox* Root = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("MenuRoot"));
-    WidgetTree->RootWidget = Root;
+    UCanvasPanelSlot* MenuSlot = Canvas->AddChildToCanvas(Root);
+    MenuSlot->SetAnchors(FAnchors(0.5f,0.5f));
+    MenuSlot->SetAlignment(FVector2D(0.5f,0.5f));
+    MenuSlot->SetPosition(FVector2D(0,0));
+    MenuSlot->SetSize(FVector2D(640,620));
+    WidgetTree->RootWidget = Canvas;
     RootMenu = Root;
     ShowMain();
 }
