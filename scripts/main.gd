@@ -200,7 +200,7 @@ func _show_window(title: String, size := Vector2(720, 500)) -> VBoxContainer:
     popup_layer.add_child(panel)
     open_windows.append(panel)
     panel.z_index = open_windows.size()
-    panel.gui_input.connect(func(event: InputEvent): if event is InputEventMouseButton and event.pressed: _focus_window(panel))
+    panel.gui_input.connect(_on_panel_input.bind(panel))
     var outer := VBoxContainer.new()
     outer.add_theme_constant_override("separation", 8)
     panel.add_child(outer)
@@ -230,6 +230,10 @@ func _show_window(title: String, size := Vector2(720, 500)) -> VBoxContainer:
     window_buttons[panel.get_instance_id()] = tab
     _focus_window(panel)
     return body
+
+func _on_panel_input(event: InputEvent, panel: Control) -> void:
+    if event is InputEventMouseButton and event.pressed:
+        _focus_window(panel)
 
 func _focus_window(panel: Control) -> void:
     if not is_instance_valid(panel):
@@ -304,6 +308,9 @@ func _open_start() -> void:
     body.add_child(_button("Calculator", _open_calculator))
     body.add_child(_button("Event Viewer", _open_event_viewer))
     body.add_child(_button("Help and Safety Guide", _open_help))
+    body.add_child(_button("Save Game", _save_game))
+    body.add_child(_button("Load Game", _load_game))
+    body.add_child(_button("Control Panel", _open_control_panel))
     body.add_child(_button("Shut down", _shutdown))
 
 func _open_computer() -> void:
@@ -639,6 +646,7 @@ func _tick() -> void:
         hour = 0
         day += 1
         _log("A new day begins. Day " + str(day) + " of 7.")
+    _save_game()
     event_count += 1
     if infection >= 25 and randi_range(1, 4) == 1:
         infection = mini(100, infection + randi_range(1, 4))
@@ -794,6 +802,89 @@ func _open_help() -> void:
         body.add_child(_label(hint, 14))
     body.add_child(_button("Open Security Center", _open_security))
     body.add_child(_button("View current objectives", _open_tasks))
+
+func _save_game() -> void:
+    var save_data := {
+        "day": day,
+        "hour": hour,
+        "minute": minute,
+        "infection": infection,
+        "suspicion": suspicion,
+        "money": money,
+        "wifi": wifi,
+        "antivirus": antivirus,
+        "objective_set": objective_set,
+        "lifetime_objectives": lifetime_objectives,
+        "tasks": tasks,
+        "completed": completed,
+        "fake_downloads": fake_downloads,
+        "search_history": search_history,
+        "log_lines": log_lines,
+        "notes_text": notes_text
+    }
+    var file := FileAccess.open("user://virus_exe_save.json", FileAccess.WRITE)
+    if file == null:
+        _alert("Save failed", "The game could not write its save data.")
+        return
+    file.store_string(JSON.stringify(save_data, "\t"))
+    file.close()
+    _log("Game saved to its private save-data folder.")
+    _alert("Game saved", "Your progress is saved locally for this game.")
+
+func _load_game() -> void:
+    if not FileAccess.file_exists("user://virus_exe_save.json"):
+        _alert("No save found", "Save a game first, then you can load it here.")
+        return
+    var file := FileAccess.open("user://virus_exe_save.json", FileAccess.READ)
+    if file == null:
+        _alert("Load failed", "The game could not read its save data.")
+        return
+    var parsed = JSON.parse_string(file.get_as_text())
+    file.close()
+    if typeof(parsed) != TYPE_DICTIONARY:
+        _alert("Load failed", "The save file is not valid.")
+        return
+    day = int(parsed.get("day", 1))
+    hour = int(parsed.get("hour", 8))
+    minute = int(parsed.get("minute", 0))
+    infection = int(parsed.get("infection", 7))
+    suspicion = int(parsed.get("suspicion", 0))
+    money = int(parsed.get("money", 42))
+    wifi = bool(parsed.get("wifi", true))
+    antivirus = bool(parsed.get("antivirus", true))
+    objective_set = int(parsed.get("objective_set", 0))
+    lifetime_objectives = int(parsed.get("lifetime_objectives", 6))
+    tasks.assign(parsed.get("tasks", []))
+    completed.assign(parsed.get("completed", []))
+    fake_downloads.assign(parsed.get("fake_downloads", []))
+    search_history.assign(parsed.get("search_history", []))
+    log_lines.assign(parsed.get("log_lines", []))
+    notes_text = str(parsed.get("notes_text", ""))
+    _log("Saved game restored.")
+    _refresh_hud()
+    _alert("Game loaded", "Your saved progress has been restored.")
+
+func _open_control_panel() -> void:
+    var body := _show_window("Control Panel", Vector2(620, 460))
+    body.add_child(_label("Pick a desktop setting", 21))
+    body.add_child(_button("Blue XP wallpaper", func(): BG = Color("#62a9e8"); _log("Blue desktop theme selected.")))
+    body.add_child(_button("Classic green hills", func(): _set_wallpaper(Color("#62a9e8"), Color("#78b84b"), Color("#4b9638"))))
+    body.add_child(_button("Night mode", func(): _set_wallpaper(Color("#18243d"), Color("#263c59"), Color("#111827"))))
+    body.add_child(_button("Restore default theme", func(): _set_wallpaper(Color("#62a9e8"), Color("#78b84b"), Color("#4b9638"))))
+    body.add_child(_label("Theme changes affect only the game desktop.", 12))
+
+func _set_wallpaper(sky: Color, far: Color, near: Color) -> void:
+    if desktop.get_child_count() >= 3:
+        var sky_rect = desktop.get_child(0)
+        if sky_rect is ColorRect:
+            sky_rect.color = sky
+        var far_hill = desktop.get_child(2)
+        if far_hill is Polygon2D:
+            far_hill.color = far
+        var near_hill = desktop.get_child(3)
+        if near_hill is Polygon2D:
+            near_hill.color = near
+    _log("Desktop appearance changed.")
 
 func _shutdown() -> void:
     running = false
