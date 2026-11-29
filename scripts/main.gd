@@ -1,0 +1,500 @@
+extends Control
+
+# Virus.ExE — all malware, files, network events and system failures are fictional UI simulations.
+const BG = Color("#17345c")
+const PANEL = Color("#ece9d8")
+const BLUE = Color("#245edb")
+const DARK = Color("#17233b")
+const GREEN = Color("#1b7b42")
+const RED = Color("#b52a2a")
+
+var day := 1
+var hour := 8
+var minute := 0
+var infection := 7
+var suspicion := 0
+var money := 42
+var wifi := true
+var antivirus := true
+var running := true
+var current_app := "desktop"
+var event_count := 0
+var selected_file := ""
+var log_lines: Array[String] = ["08:00 — Welcome to your new PC.", "08:01 — Windows XP is ready."]
+var tasks: Array[String] = ["Read the welcome email", "Check the strange attachment", "Run a full antivirus scan"]
+var completed: Array[String] = []
+var desktop: Control
+var app_layer: PanelContainer
+var status_label: Label
+var clock_label: Label
+var infection_bar: ProgressBar
+var log_box: RichTextLabel
+var task_box: RichTextLabel
+var desktop_icons: VBoxContainer
+var timer: Timer
+var popup_layer: CanvasLayer
+var scan_running := false
+var browser_url := "http://home.local"
+
+func _ready() -> void:
+    get_window().title = "Virus.ExE"
+    _build_desktop()
+    _build_popup_layer()
+    _refresh_hud()
+    _show_desktop()
+    timer = Timer.new()
+    timer.wait_time = 8.0
+    timer.timeout.connect(_tick)
+    add_child(timer)
+    timer.start()
+    _log("The date is Tuesday, 17 April 2007. Keep this computer alive.")
+
+func _style_box(color: Color, border: Color = Color("#536987")) -> StyleBoxFlat:
+    var s := StyleBoxFlat.new()
+    s.bg_color = color
+    s.border_color = border
+    s.set_border_width_all(2)
+    s.content_margin_left = 8
+    s.content_margin_right = 8
+    s.content_margin_top = 6
+    s.content_margin_bottom = 6
+    return s
+
+func _label(text: String, size := 15, color := DARK) -> Label:
+    var l := Label.new()
+    l.text = text
+    l.add_theme_font_size_override("font_size", size)
+    l.add_theme_color_override("font_color", color)
+    return l
+
+func _button(text: String, action: Callable, width := 150) -> Button:
+    var b := Button.new()
+    b.text = text
+    b.custom_minimum_size = Vector2(width, 34)
+    b.pressed.connect(action)
+    b.add_theme_font_size_override("font_size", 14)
+    return b
+
+func _build_desktop() -> void:
+    desktop = Control.new()
+    desktop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(desktop)
+    var wallpaper := ColorRect.new()
+    wallpaper.color = BG
+    wallpaper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    desktop.add_child(wallpaper)
+    var glow := ColorRect.new()
+    glow.color = Color("#24538a")
+    glow.position = Vector2(0, 0)
+    glow.size = Vector2(1280, 560)
+    glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    desktop.add_child(glow)
+    var title := _label("Windows XP  |  Home Edition", 17, Color.WHITE)
+    title.position = Vector2(28, 16)
+    desktop.add_child(title)
+    desktop_icons = VBoxContainer.new()
+    desktop_icons.position = Vector2(24, 72)
+    desktop_icons.add_theme_constant_override("separation", 14)
+    desktop.add_child(desktop_icons)
+    _icon("🖥", "My Computer", _open_computer)
+    _icon("🌐", "Internet", _open_browser)
+    _icon("✉", "Outlook Express", _open_mail)
+    _icon("🛡", "Security Center", _open_security)
+    _icon("🗑", "Recycle Bin", _open_recycle)
+    _icon("📋", "To-do list", _open_tasks)
+    var hud := PanelContainer.new()
+    hud.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+    hud.offset_top = -48
+    hud.add_theme_stylebox_override("panel", _style_box(Color("#174caa"), Color("#6c9de5")))
+    desktop.add_child(hud)
+    var bar := HBoxContainer.new()
+    bar.add_theme_constant_override("separation", 10)
+    hud.add_child(bar)
+    var start := Button.new()
+    start.text = "🪟 Start"
+    start.custom_minimum_size = Vector2(112, 38)
+    start.pressed.connect(_open_start)
+    bar.add_child(start)
+    status_label = _label("System OK", 14, Color.WHITE)
+    bar.add_child(status_label)
+    var spacer := Control.new()
+    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    bar.add_child(spacer)
+    clock_label = _label("08:00 AM", 14, Color.WHITE)
+    bar.add_child(clock_label)
+    var app_panel := PanelContainer.new()
+    app_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+    app_panel.position = Vector2(-330, 18)
+    app_panel.size = Vector2(300, 170)
+    app_panel.add_theme_stylebox_override("panel", _style_box(Color("#f3f0e5")))
+    desktop.add_child(app_panel)
+    var stats := VBoxContainer.new()
+    app_panel.add_child(stats)
+    stats.add_child(_label("PC HEALTH MONITOR", 15))
+    infection_bar = ProgressBar.new()
+    infection_bar.max_value = 100
+    infection_bar.custom_minimum_size = Vector2(260, 20)
+    stats.add_child(_label("Suspicious activity", 12))
+    stats.add_child(infection_bar)
+    task_box = RichTextLabel.new()
+    task_box.custom_minimum_size = Vector2(260, 76)
+    task_box.fit_content = false
+    task_box.add_theme_font_size_override("normal_font_size", 12)
+    stats.add_child(task_box)
+
+func _icon(symbol: String, caption: String, action: Callable) -> void:
+    var b := Button.new()
+    b.text = symbol + "\n" + caption
+    b.custom_minimum_size = Vector2(110, 66)
+    b.add_theme_font_size_override("font_size", 14)
+    b.add_theme_color_override("font_color", Color.WHITE)
+    b.add_theme_color_override("font_hover_color", Color("#ffe9a8"))
+    b.pressed.connect(action)
+    desktop_icons.add_child(b)
+
+func _build_popup_layer() -> void:
+    popup_layer = CanvasLayer.new()
+    add_child(popup_layer)
+
+func _show_window(title: String, size := Vector2(720, 500)) -> VBoxContainer:
+    if is_instance_valid(app_layer):
+        app_layer.queue_free()
+    var panel := PanelContainer.new()
+    app_layer = panel
+    panel.position = (get_viewport_rect().size - size) / 2.0
+    panel.size = size
+    panel.add_theme_stylebox_override("panel", _style_box(PANEL, Color("#5278a8")))
+    popup_layer.add_child(panel)
+    var outer := VBoxContainer.new()
+    outer.add_theme_constant_override("separation", 8)
+    panel.add_child(outer)
+    var top := HBoxContainer.new()
+    var name := _label("🪟 " + title, 18)
+    name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    top.add_child(name)
+    top.add_child(_button("✕", _show_desktop, 42))
+    outer.add_child(top)
+    var line := HSeparator.new()
+    outer.add_child(line)
+    var body := VBoxContainer.new()
+    body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    body.add_theme_constant_override("separation", 9)
+    outer.add_child(body)
+    return body
+
+func _show_desktop() -> void:
+    current_app = "desktop"
+    if is_instance_valid(app_layer):
+        app_layer.queue_free()
+    _refresh_hud()
+
+func _open_start() -> void:
+    var body := _show_window("Start Menu", Vector2(360, 440))
+    body.add_child(_label("Welcome back.", 22))
+    body.add_child(_label("Choose an application:"))
+    body.add_child(_button("My Computer", _open_computer))
+    body.add_child(_button("Internet Explorer", _open_browser))
+    body.add_child(_button("Outlook Express", _open_mail))
+    body.add_child(_button("Security Center", _open_security))
+    body.add_child(_button("To-do list", _open_tasks))
+    body.add_child(_button("Shut down", _shutdown))
+
+func _open_computer() -> void:
+    current_app = "computer"
+    var body := _show_window("My Computer", Vector2(720, 500))
+    body.add_child(_label("Local Disk (C:)   |   18.4 GB free of 40.0 GB", 16))
+    body.add_child(_label("Folders", 18))
+    for item in ["Documents", "Pictures", "Music", "Program Files", "Windows", "IMPORTANT_NOTES.txt", "holiday_photo.jpg", "read_this_first!!.txt"]:
+        var row := HBoxContainer.new()
+        row.add_child(_label("📁  " + item, 15))
+        row.add_spacer(false)
+        row.add_child(_button("Open", func(): _open_file(item), 90))
+        body.add_child(row)
+    body.add_child(_label("Note: these are fictional game files. Nothing on your real PC is accessed.", 11, Color("#555555")))
+
+func _open_file(name: String) -> void:
+    selected_file = name
+    var body := _show_window(name, Vector2(580, 380))
+    var contents := "This file looks normal."
+    if name.contains("read_this") or name.contains("IMPORTANT"):
+        contents = "You found a note tucked away in Documents.\n\nIf a website asks you to install a 'codec' to view a video, close it. If an email seems urgent, verify who sent it.\n\n— Previous owner"
+    elif name.contains("holiday"):
+        contents = "holiday_photo.jpg\nA tiny preview icon. The image file is safe."
+    elif infection > 45 and name == "Documents":
+        contents = "Some filenames look unfamiliar. Your desktop may be compromised."
+    body.add_child(_label(contents, 16))
+    body.add_child(_button("Back to My Computer", _open_computer))
+
+func _open_browser() -> void:
+    current_app = "browser"
+    var body := _show_window("Internet Explorer", Vector2(820, 540))
+    body.add_child(_label("Address:"))
+    var address := LineEdit.new()
+    address.text = browser_url
+    address.placeholder_text = "Enter a website address"
+    body.add_child(address)
+    var result := RichTextLabel.new()
+    result.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    result.bbcode_enabled = true
+    result.add_theme_font_size_override("normal_font_size", 15)
+    body.add_child(result)
+    var go := _button("Go", func(): _visit_site(address.text, result))
+    body.add_child(go)
+    body.add_child(_label("Bookmarks:"))
+    var links := HBoxContainer.new()
+    body.add_child(links)
+    links.add_child(_button("Search", func(): address.text = "http://search.local"; _visit_site(address.text, result), 110))
+    links.add_child(_button("TotallyNotAVirus", func(): address.text = "http://totallynotavirus.com"; _visit_site(address.text, result), 170))
+    links.add_child(_button("Bank", func(): address.text = "http://mybank.local"; _visit_site(address.text, result), 110))
+    _visit_site(browser_url, result)
+
+func _visit_site(url: String, result: RichTextLabel) -> void:
+    browser_url = url.strip_edges().to_lower()
+    result.clear()
+    if browser_url.contains("totallynotavirus.com"):
+        result.append_text("[center][color=#b22222][font_size=24]TOTALLY NOT A VIRUS!!![/font_size][/color]\n[/center]")
+        result.append_text("Congratulations, visitor! Your PC is probably fine. Download our FREE video codec to continue!\n\n[bgcolor=#ffe4a8]ALERT: This fictional site is suspicious. Do not download unknown files.[/bgcolor]\n\n")
+        result.append_text("The page has 17 flashing banners and a countdown that keeps resetting.\n")
+        if not completed.has("Investigate the fake download site"):
+            body_task("Investigate the fake download site")
+        result.append_text("\n")
+        var b := _button("Download FREE_CODEC.exe", func(): _download_trap())
+        result.add_child(b)
+        _log("Browser warning: totallynotavirus.com is using pressure tactics.")
+    elif browser_url.contains("mybank"):
+        result.append_text("[color=#245edb][font_size=22]First National Bank[/font_size][/color]\n\n")
+        result.append_text("Your account needs urgent verification. Click the button to restore access.\n\n")
+        var b := _button("Verify account", func(): _phishing_trap())
+        result.add_child(b)
+        result.append_text("[color=#777777]Check the address carefully. This is a simulated phishing exercise.[/color]")
+    elif browser_url.contains("search"):
+        result.append_text("[font_size=22]Web Search[/font_size]\n\n")
+        result.append_text("Results: 2007 computer help • Free wallpapers • Safe browsing tips\n\n")
+        result.append_text("Sponsored result: SUPER FAST PC CLEANER — 1,000,000 errors found!\n")
+    else:
+        result.append_text("[font_size=22]Welcome to the Internet[/font_size]\n\n")
+        result.append_text("A quiet corner of the web. You can explore the suspicious links from your email.\n")
+    _refresh_hud()
+
+func _download_trap() -> void:
+    infection = mini(100, infection + 24)
+    suspicion += 18
+    _log("You ran the suspicious download. The fictional infection meter increased.")
+    _alert("Unexpected installer", "A fake codec installer opened. Your PC feels slower. Check Security Center.")
+    _refresh_hud()
+
+func _phishing_trap() -> void:
+    infection = mini(100, infection + 18)
+    suspicion += 15
+    _log("You entered the fake bank page. A warning appears in your browser.")
+    _alert("Account warning", "That address was not your bank. Close the page and run a scan.")
+    _refresh_hud()
+
+func _open_mail() -> void:
+    current_app = "mail"
+    var body := _show_window("Outlook Express — Inbox (3)", Vector2(760, 520))
+    body.add_child(_label("Inbox     |     From                  Subject", 14))
+    body.add_child(_button("📩  Mom — Photos from Sunday", func(): _read_mail("family")))
+    body.add_child(_button("📩  IT Support — Password expires TODAY!!!", func(): _read_mail("phish")))
+    body.add_child(_button("📩  Unknown Sender — Invoice_0417.zip", func(): _read_mail("attachment")))
+    body.add_child(_label("Tip: urgency, unexpected attachments and unfamiliar senders are warning signs.", 12))
+
+func _read_mail(kind: String) -> void:
+    var body := _show_window("Message", Vector2(620, 420))
+    if kind == "family":
+        body.add_child(_label("From: family@example.local\nSubject: Photos from Sunday", 15))
+        body.add_child(_label("Hi! Here are the pictures from the weekend. See you soon.", 17))
+        body.add_child(_button("Mark as read", func(): _complete("Read the welcome email"); _open_mail()))
+    elif kind == "phish":
+        body.add_child(_label("From: support@windows-security-check.example\nSubject: PASSWORD EXPIRES TODAY!!!", 15, RED))
+        body.add_child(_label("Your account will be deleted in 10 minutes. Reply with your password to stop this.", 17))
+        body.add_child(_label("Red flags: panic, threat of account loss, and a request for your password.", 13))
+        body.add_child(_button("Report phishing", func(): _complete("Spot the phishing email"); _log("You reported the suspicious email."); _open_mail()))
+        body.add_child(_button("Reply with password (bad idea)", func(): _phishing_trap()))
+    else:
+        body.add_child(_label("From: unknown.sender@random-mail.example\nSubject: Invoice_0417.zip", 15, RED))
+        body.add_child(_label("I need you to open this invoice immediately. Don't tell anyone.", 17))
+        body.add_child(_label("Unexpected archive + pressure + unknown sender. Best to leave it unopened.", 13))
+        body.add_child(_button("Delete attachment", func(): _complete("Check the strange attachment"); _log("Suspicious attachment safely discarded."); _open_mail()))
+        body.add_child(_button("Open attachment (bad idea)", func(): _download_trap()))
+
+func _open_security() -> void:
+    current_app = "security"
+    var body := _show_window("Windows Security Center", Vector2(650, 470))
+    body.add_child(_label("SECURITY STATUS", 22))
+    body.add_child(_label("Firewall: " + ("ON" if antivirus else "WARNING — protection disabled"), 15, GREEN if antivirus else RED))
+    body.add_child(_label("Antivirus: " + ("Running" if antivirus else "Not responding"), 15, GREEN if antivirus else RED))
+    body.add_child(_label("Network: " + ("Connected" if wifi else "Disconnected"), 15, GREEN if wifi else RED))
+    body.add_child(_label("Threat level: " + str(infection) + "%", 16))
+    var bar := ProgressBar.new()
+    bar.max_value = 100
+    bar.value = infection
+    body.add_child(bar)
+    body.add_child(_button("Run full system scan", _run_scan, 220))
+    body.add_child(_button("Restore antivirus service", _restore_antivirus, 220))
+    body.add_child(_button("Reconnect Wi-Fi", _restore_wifi, 220))
+    body.add_child(_label("All security actions are simulated inside this game. No real settings are changed.", 11))
+
+func _run_scan() -> void:
+    if scan_running:
+        return
+    scan_running = true
+    var body := _show_window("Antivirus — Scanning", Vector2(520, 300))
+    body.add_child(_label("Scanning fictional game files...", 18))
+    var bar := ProgressBar.new()
+    bar.max_value = 100
+    body.add_child(bar)
+    var info := _label("Preparing scan", 13)
+    body.add_child(info)
+    for i in range(1, 11):
+        await get_tree().create_timer(0.22).timeout
+        if not is_instance_valid(bar):
+            scan_running = false
+            return
+        bar.value = i * 10
+        info.text = "Checking simulated files... " + str(i * 10) + "%"
+    infection = maxi(0, infection - 32)
+    if infection > 25:
+        infection = maxi(0, infection - 12)
+    scan_running = false
+    _complete("Run a full antivirus scan")
+    _log("Antivirus scan complete. Removed simulated threats.")
+    _alert("Scan complete", "The scan removed suspicious game events. Keep watching for new warnings.")
+    _refresh_hud()
+
+func _restore_antivirus() -> void:
+    antivirus = true
+    _log("Antivirus protection restored in the simulation.")
+    _complete("Restore antivirus protection")
+    _open_security()
+    _refresh_hud()
+
+func _restore_wifi() -> void:
+    wifi = true
+    _log("Wi-Fi connection restored.")
+    _complete("Reconnect the Wi-Fi")
+    _open_security()
+    _refresh_hud()
+
+func _open_recycle() -> void:
+    var body := _show_window("Recycle Bin", Vector2(500, 320))
+    body.add_child(_label("The bin is empty. No real files are stored here.", 16))
+    body.add_child(_button("Close", _show_desktop))
+
+func _open_tasks() -> void:
+    var body := _show_window("Mission Checklist", Vector2(560, 430))
+    body.add_child(_label("SURVIVE THE WEEK", 22))
+    body.add_child(_label("Complete objectives, identify scams and keep the PC stable.", 13))
+    for t in tasks:
+        var mark := "✓" if completed.has(t) else "□"
+        body.add_child(_label(mark + "  " + t, 15, GREEN if completed.has(t) else DARK))
+    body.add_child(_label("Days survived: " + str(day - 1) + " / 7", 16))
+    body.add_child(_button("Back to desktop", _show_desktop))
+
+func _complete(task: String) -> void:
+    if not completed.has(task):
+        completed.append(task)
+        _log("Objective complete: " + task)
+    _refresh_hud()
+
+func body_task(task: String) -> void:
+    if not tasks.has(task):
+        tasks.append(task)
+
+func _tick() -> void:
+    if not running:
+        return
+    minute += 10
+    if minute >= 60:
+        minute = 0
+        hour += 1
+    if hour >= 24:
+        hour = 0
+        day += 1
+        _log("A new day begins. Day " + str(day) + " of 7.")
+    event_count += 1
+    if infection >= 25 and randi_range(1, 4) == 1:
+        infection = mini(100, infection + randi_range(1, 4))
+    if event_count % 4 == 0:
+        _random_event()
+    if infection >= 90:
+        _alert("Critical system instability", "The desktop is barely holding together. Run a scan from Security Center.")
+    if day > 7:
+        _ending()
+    _refresh_hud()
+
+func _random_event() -> void:
+    var events := [
+        "A pop-up claims you won a free laptop. The close button looks suspicious.",
+        "Your cursor briefly freezes. The desktop returns a moment later.",
+        "A strange shortcut appeared on the desktop. It vanishes when you look again.",
+        "An unknown program requests administrator permission. You decline it.",
+        "The system clock flickers for a second.",
+        "A browser tab opens with a fake security warning."
+    ]
+    var pick := randi_range(0, events.size() - 1)
+    _log(events[pick])
+    if infection > 35 and randi_range(0, 2) == 0:
+        if wifi and randi_range(0, 1) == 0:
+            wifi = false
+            _log("SYSTEM EVENT: Network connection lost.")
+            _alert("Network disconnected", "Wi-Fi dropped unexpectedly. Reconnect from Security Center.")
+        elif antivirus:
+            antivirus = false
+            _log("SYSTEM EVENT: Antivirus service stopped responding.")
+            _alert("Protection disabled", "Your antivirus stopped responding. Restore it in Security Center.")
+        else:
+            _log("A few desktop icons have changed names. The game will restore them after cleanup.")
+            infection = mini(100, infection + 5)
+
+func _alert(title: String, message: String) -> void:
+    var dialog := AcceptDialog.new()
+    dialog.title = title
+    dialog.dialog_text = message
+    popup_layer.add_child(dialog)
+    dialog.confirmed.connect(func(): dialog.queue_free())
+    dialog.canceled.connect(func(): dialog.queue_free())
+    dialog.popup_centered()
+
+func _log(message: String) -> void:
+    log_lines.append("%02d:%02d — %s" % [hour, minute, message])
+    if log_lines.size() > 40:
+        log_lines.pop_front()
+
+func _refresh_hud() -> void:
+    if is_instance_valid(clock_label):
+        clock_label.text = "%02d:%02d  |  Day %d" % [hour, minute, day]
+    if is_instance_valid(status_label):
+        status_label.text = "Wi-Fi " + ("●" if wifi else "○") + "   AV " + ("●" if antivirus else "○")
+    if is_instance_valid(infection_bar):
+        infection_bar.value = infection
+        infection_bar.modulate = Color("#35a85a") if infection < 35 else (Color("#e5a22c") if infection < 70 else Color("#c93232"))
+    if is_instance_valid(task_box):
+        task_box.clear()
+        task_box.append_text("[b]Objectives[/b]\n")
+        for t in tasks.slice(0, 3):
+            task_box.append_text(("✓ " if completed.has(t) else "□ ") + t + "\n")
+        task_box.append_text("\n[b]Threat: %d%%[/b]" % infection)
+
+func _shutdown() -> void:
+    running = false
+    var body := _show_window("Shut Down Windows", Vector2(400, 220))
+    body.add_child(_label("Are you sure you want to shut down the computer?", 16))
+    body.add_child(_button("Cancel", func(): running = true; _show_desktop()))
+    body.add_child(_button("Shut down anyway", _ending))
+
+func _ending() -> void:
+    running = false
+    var body := _show_window("System Report", Vector2(600, 420))
+    body.add_child(_label("WEEK COMPLETE", 26, GREEN if infection < 45 else RED))
+    var result := "You kept the PC stable. Nice work."
+    if infection >= 70:
+        result = "The fictional infection overwhelmed the desktop. The PC needs a clean reinstall."
+    elif infection >= 35:
+        result = "You survived, but the machine is still unstable. A cleaner scan would have helped."
+    body.add_child(_label(result, 17))
+    body.add_child(_label("Final threat level: " + str(infection) + "%\nObjectives completed: " + str(completed.size()) + "\nDays survived: 7", 15))
+    body.add_child(_button("Play again", _restart))
+
+func _restart() -> void:
+    get_tree().reload_current_scene()
