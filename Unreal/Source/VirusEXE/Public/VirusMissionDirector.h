@@ -4,6 +4,8 @@
 #include "VirusMissionTypes.h"
 #include "VirusMissionDirector.generated.h"
 
+class UStaticMesh;
+
 UCLASS()
 class VIRUSEXE_API AVirusMissionDirector : public AActor
 {
