@@ -49,6 +49,10 @@ var clues: Array[String] = []
 var media_playing := false
 var selected_track := "Dial-up Dreams — Main Menu Theme"
 var fake_downloads: Array[String] = []
+var deleted_downloads: Array[String] = []
+var media_audio_player: AudioStreamPlayer
+var media_sample_index := 0
+var simulated_processes := {"Explorer.exe": true, "IExplore.exe": true, "Outlook Express": true, "Security Center": true, "Notepad": true, "Calculator": true, "Virus.ExE Event Monitor": true}
 var search_history: Array[String] = []
 var objective_sites := ["retro-games.local", "wallpaper-world.local", "free-music.local", "pc-help.local", "totallynotavirus.com", "mybank.local", "chatroom.local", "fan-club.local", "drivers-now.local", "video-zone.local", "download-hub.local", "old-forum.local"]
 
@@ -61,6 +65,7 @@ func _ready() -> void:
     xp_theme.default_font_size = 14
     theme = xp_theme
     _build_desktop()
+    _setup_media_audio()
     _build_popup_layer()
     _refresh_hud()
     _show_desktop()
@@ -140,6 +145,7 @@ func _build_desktop() -> void:
     _icon("📊", "Event Viewer", _open_event_viewer)
     _icon("📔", "Case Journal", _open_case_journal)
     _icon("🎵", "Media Player", _open_media_player)
+    _icon("🧰", "Task Manager", _open_task_manager)
     var hud := PanelContainer.new()
     hud.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
     hud.offset_top = -48
@@ -326,6 +332,8 @@ func _open_start() -> void:
     menu.add_child(_button("Control Panel", _open_control_panel))
     menu.add_child(_button("Case Journal", _open_case_journal))
     menu.add_child(_button("Media Player", _open_media_player))
+    menu.add_child(_button("Task Manager", _open_task_manager))
+    menu.add_child(_button("Recycle Bin", _open_recycle))
     menu.add_child(_button("Shut down", _shutdown))
 
 func _open_computer() -> void:
