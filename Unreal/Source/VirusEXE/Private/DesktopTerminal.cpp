@@ -42,9 +42,21 @@ void ADesktopTerminal::BeginPlay()
         First->ProgramName=FText::FromString(TEXT("NULL_PROCESS.exe"));
         First->WorldTitle=FText::FromString(TEXT("THE NULL CORRIDOR"));
         First->RoomCount=7;
-        First->Objectives.Add({FText::FromString(TEXT("Inspect the corrupted signal")),EVirusObjectiveType::Investigate,1});
-        First->Objectives.Add({FText::FromString(TEXT("Restore the relay nodes")),EVirusObjectiveType::RestoreSystems,2});
-        First->Objectives.Add({FText::FromString(TEXT("Find the exit")),EVirusObjectiveType::Escape,1});
+        FVirusObjective FirstObjective;
+        FirstObjective.Description=FText::FromString(TEXT("Inspect the corrupted signal"));
+        FirstObjective.Type=EVirusObjectiveType::Investigate;
+        FirstObjective.RequiredProgress=1;
+        First->Objectives.Add(FirstObjective);
+        FVirusObjective SecondObjective;
+        SecondObjective.Description=FText::FromString(TEXT("Restore the relay nodes"));
+        SecondObjective.Type=EVirusObjectiveType::RestoreSystems;
+        SecondObjective.RequiredProgress=2;
+        First->Objectives.Add(SecondObjective);
+        FVirusObjective ThirdObjective;
+        ThirdObjective.Description=FText::FromString(TEXT("Find the exit"));
+        ThirdObjective.Type=EVirusObjectiveType::Escape;
+        ThirdObjective.RequiredProgress=1;
+        First->Objectives.Add(ThirdObjective);
         Programs.Add(First);
 
         UVirusMissionData* Second=NewObject<UVirusMissionData>(this);
@@ -52,8 +64,16 @@ void ADesktopTerminal::BeginPlay()
         Second->ProgramName=FText::FromString(TEXT("LOST_ARCHIVE.exe"));
         Second->WorldTitle=FText::FromString(TEXT("THE LOST ARCHIVE"));
         Second->RoomCount=10;
-        Second->Objectives.Add({FText::FromString(TEXT("Search the archive")),EVirusObjectiveType::Investigate,1});
-        Second->Objectives.Add({FText::FromString(TEXT("Contain the anomaly")),EVirusObjectiveType::Contain,1});
+        FVirusObjective ArchiveObjective;
+        ArchiveObjective.Description=FText::FromString(TEXT("Search the archive"));
+        ArchiveObjective.Type=EVirusObjectiveType::Investigate;
+        ArchiveObjective.RequiredProgress=1;
+        Second->Objectives.Add(ArchiveObjective);
+        FVirusObjective ContainObjective;
+        ContainObjective.Description=FText::FromString(TEXT("Contain the anomaly"));
+        ContainObjective.Type=EVirusObjectiveType::Contain;
+        ContainObjective.RequiredProgress=1;
+        Second->Objectives.Add(ContainObjective);
         Programs.Add(Second);
     }
     ScreenText->SetText(FText::FromString(TEXT("VIRUS.EXE  //  DESKTOP\n\nA new program is installing...")));
