@@ -47,12 +47,13 @@ void AVirusEXEGameMode::ShowMainMenu()
 void AVirusEXEGameMode::StartNewGame()
 {
     UVirusEXESaveGame* Save=Cast<UVirusEXESaveGame>(UGameplayStatics::CreateSaveGameObject(UVirusEXESaveGame::StaticClass()));
-    if(Save) UGameplayStatics::SaveGameToSlot(Save,TEXT("VirusEXE_Save"),0);
+    if(Save) { Save->Difficulty=Difficulty; UGameplayStatics::SaveGameToSlot(Save,TEXT("VirusEXE_Save"),0); }
     BeginDesktopSession();
 }
 void AVirusEXEGameMode::LoadGame()
 {
     if(!UGameplayStatics::DoesSaveGameExist(TEXT("VirusEXE_Save"),0)) { StartNewGame(); return; }
+    if(UVirusEXESaveGame* Save=Cast<UVirusEXESaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("VirusEXE_Save"),0))) Difficulty=FMath::Clamp(Save->Difficulty,0,3);
     BeginDesktopSession();
 }
 void AVirusEXEGameMode::BeginDesktopSession()
