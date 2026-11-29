@@ -44,6 +44,7 @@ void AVirusEXEGameMode::ShowMainMenu()
     PC->bShowMouseCursor=true;
     PC->SetInputMode(FInputModeUIOnly());
 }
+void AVirusEXEGameMode::StartGame() { BeginDesktopSession(); }
 void AVirusEXEGameMode::StartNewGame()
 {
     UVirusEXESaveGame* Save=Cast<UVirusEXESaveGame>(UGameplayStatics::CreateSaveGameObject(UVirusEXESaveGame::StaticClass()));
