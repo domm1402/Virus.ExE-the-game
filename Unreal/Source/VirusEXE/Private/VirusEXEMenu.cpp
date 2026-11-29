@@ -107,7 +107,7 @@ void UVirusEXEMenu::ShowSettings()
     RootMenu->AddChildToVerticalBox(Controls);
     AddMenuButton(RootMenu, FText::FromString(TEXT("BACK")), "Back");
 }
-void UVirusEXEMenu::OnStartGame() { if (AVirusEXEGameMode* GM=GetGameMode()) GM->LoadGame(); }
+void UVirusEXEMenu::OnStartGame() { if (AVirusEXEGameMode* GM=GetGameMode()) GM->StartGame(); }
 void UVirusEXEMenu::OnNewGame() { if (AVirusEXEGameMode* GM=GetGameMode()) GM->StartNewGame(); }
 void UVirusEXEMenu::OnLoadGame() { if (AVirusEXEGameMode* GM=GetGameMode()) GM->LoadGame(); }
 void UVirusEXEMenu::OnSettings() { ShowSettings(); }
