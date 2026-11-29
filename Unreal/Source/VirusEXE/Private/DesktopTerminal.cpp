@@ -101,6 +101,7 @@ void ADesktopTerminal::UseTerminal(AVirusEXECharacter* User)
 void ADesktopTerminal::LaunchProgram(AVirusEXECharacter* User, UVirusMissionData* Program)
 {
     if (!User || !Program) return;
+    InstalledPrograms.Remove(Program->ProgramId);
     bInsideProgram=true;
     User->SetInteractionEnabled(false);
     APlayerController* PC=Cast<APlayerController>(User->GetController());
