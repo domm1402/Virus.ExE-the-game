@@ -1,30 +1,35 @@
-# Virus.ExE — Unreal Engine reboot
+# Virus.ExE — Unreal Engine project
 
-This is the Unreal Engine 5.4 reboot branch. The original Godot prototype remains on `main`; this branch is the new C++ direction.
+This folder is a native Unreal Engine C++ project. The original Godot project remains on the `main` branch.
 
-## Prototype loop added
+## Open it
 
-- First-person character: WASD movement, mouse look and E interaction.
-- Procedural starter room with a floor, back wall and point light.
-- Runtime-built main menu: Start / New Game, Load Game, Settings, Discord placeholder and Quit.
-- Settings: mouse sensitivity, graphics quality presets and Easy / Medium / Hard / Nightmare difficulty selection.
-- Difficulty scales the number of interactions required for objectives.
-- Fictional programs install themselves on the in-game terminal.
-- Two built-in test programs are generated at runtime; no manual Data Asset setup is needed for the first test.
-- Opening a program fades to a generated corridor mission.
-- Mission objective markers can be activated with E. The first test mission has investigate, restore-relays and escape steps; the second has investigate and contain steps.
-- Completing a mission returns the player to the desktop. Interacting with the terminal then installs the next program.
-- A local save slot is created and the selected difficulty is restored by Load Game.
+1. Download the **Unreal project ZIP** from the `unreal-reboot` branch, or clone this repository and switch to that branch.
+2. In the downloaded folder, open `Unreal/VirusEXE.uproject` with **Unreal Engine 5.4**.
+3. If Unreal asks to rebuild the `VirusEXE` C++ modules, choose **Yes**. On Windows, install Visual Studio 2022 with the **Game development with C++** workload if Unreal reports that no compiler is available.
+4. Wait for the editor to finish compiling, then press **Play**. The project is configured to use Unreal's built-in Entry map and the Virus.ExE game mode; you do not need to create a level first.
+5. To make a Windows executable, use **Platforms → Windows → Package Project** (or **File → Package Project → Windows**, depending on editor layout) and choose an output folder.
 
-## Important limitations
+## Current prototype features
 
-This is still an **uncompiled prototype**, not a verified playable build or Steam-ready game. I cannot run Unreal Engine 5.4 in this environment, so the C++ has not been compiled or tested in-editor. The current mission spaces are greybox corridors with cube markers, not finished horror levels. There is no enemy AI, authored art, sound design, proper cinematic pull-in animation, full campaign save-state, key rebinding, or working master-volume control yet. The volume slider is currently a UI preview only. The Discord button is intentionally disabled until a real invite URL is supplied.
+- First-person controller with WASD movement, mouse look and E interaction.
+- Runtime-created computer-room greybox and in-game terminal.
+- Main menu with Start, New Game, Load Game, Settings and Quit.
+- Graphics preset and difficulty selection; difficulty changes objective interaction counts.
+- Fictional programs install on the in-game terminal and launch into generated test missions.
+- Two sample missions with investigate, restore, contain and escape-style objectives.
+- Local save slot for the selected difficulty.
 
-The menu and game mode are code-driven. To test in Unreal:
-1. Install Unreal Engine 5.4 and a compatible C++ compiler (Visual Studio with the Game development with C++ workload on Windows).
-2. Open `Unreal/VirusEXE.uproject` and let Unreal generate project files.
-3. Create a new empty level in the editor and set its World Settings GameMode Override to `VirusEXEGameMode` (or set it as the project's default game mode).
-4. Press Play. The main menu should appear; choose Start / New Game, walk toward the terminal and press E, then follow the objective markers and press E on each.
-5. Report any compiler or Output Log errors so they can be fixed against the exact Unreal version and toolchain.
+## Important status
 
-All program installation, virus activity and system events are fictional game simulations. The game does not inspect, alter, download or execute anything on the real computer.
+This is a **source project**, not a precompiled Windows executable. It has not yet been compiled or run in Unreal Engine in this environment, so I cannot guarantee a clean build until Unreal performs the first compile on your machine. If Unreal reports a C++ error, send the exact error text and I can patch the source.
+
+The current rooms and interactions are an early greybox prototype, not finished Steam-quality content. It does not yet include finished character/monster art, authored environments, sound design, a full cinematic pull-in, campaign progression saves, key rebinding, or working master-volume control. The volume slider is currently a preview only.
+
+All computer activity, program installation and virus events are fictional in-game simulations. The project does not inspect, download, modify or execute files on the real computer.
+
+## Project layout
+
+- `VirusEXE.uproject` — Unreal project descriptor
+- `Config/` — startup map, game mode and input configuration
+- `Source/VirusEXE/` — C++ gameplay module
