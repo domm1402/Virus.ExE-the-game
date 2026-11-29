@@ -3,6 +3,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/World.h"
 #include "DesktopTerminal.h"
+#include "VirusMissionNode.h"
 
 AVirusEXECharacter::AVirusEXECharacter()
 {
@@ -37,5 +38,8 @@ void AVirusEXECharacter::Interact()
     FHitResult Hit;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(VirusInteract), false, this);
     if (GetWorld()->LineTraceSingleByChannel(Hit,Start,End,ECC_Visibility,Params))
+    {
         if (ADesktopTerminal* Terminal = Cast<ADesktopTerminal>(Hit.GetActor())) Terminal->UseTerminal(this);
+        else if (AVirusMissionNode* Node = Cast<AVirusMissionNode>(Hit.GetActor())) Node->Activate();
+    }
 }
