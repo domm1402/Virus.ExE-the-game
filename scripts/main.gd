@@ -21,7 +21,7 @@ var current_app := "desktop"
 var event_count := 0
 var selected_file := ""
 var log_lines: Array[String] = ["08:00 — Welcome to your new PC.", "08:01 — Windows XP is ready."]
-var tasks: Array[String] = ["Read the welcome email", "Check the strange attachment", "Run a full antivirus scan", "Spot the phishing email", "Restore antivirus protection", "Reconnect the Wi-Fi"]
+var tasks: Array[String] = ["Read the welcome email", "Check the strange attachment", "Run a full antivirus scan", "Spot the phishing email", "Restore antivirus protection", "Reconnect the Wi-Fi", "Find the previous owner’s note", "Read the service provider notice"]
 var completed: Array[String] = []
 var desktop: Control
 var app_layer: PanelContainer
@@ -44,7 +44,10 @@ var taskbar_apps: HBoxContainer
 var story_flags: Dictionary = {}
 var browser_url := "http://home.local"
 var objective_set := 0
-var lifetime_objectives := 6
+var lifetime_objectives := 8
+var clues: Array[String] = []
+var media_playing := false
+var selected_track := "Dial-up Dreams — Main Menu Theme"
 var fake_downloads: Array[String] = []
 var search_history: Array[String] = []
 var objective_sites := ["retro-games.local", "wallpaper-world.local", "free-music.local", "pc-help.local", "totallynotavirus.com", "mybank.local", "chatroom.local", "fan-club.local", "drivers-now.local", "video-zone.local", "download-hub.local", "old-forum.local"]
@@ -133,6 +136,8 @@ func _build_desktop() -> void:
     _icon("📦", "Downloads", _open_downloads)
     _icon("📝", "Notepad", _open_notepad)
     _icon("📊", "Event Viewer", _open_event_viewer)
+    _icon("📔", "Case Journal", _open_case_journal)
+    _icon("🎵", "Media Player", _open_media_player)
     var hud := PanelContainer.new()
     hud.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
     hud.offset_top = -48
@@ -311,6 +316,8 @@ func _open_start() -> void:
     body.add_child(_button("Save Game", _save_game))
     body.add_child(_button("Load Game", _load_game))
     body.add_child(_button("Control Panel", _open_control_panel))
+    body.add_child(_button("Case Journal", _open_case_journal))
+    body.add_child(_button("Media Player", _open_media_player))
     body.add_child(_button("Shut down", _shutdown))
 
 func _open_computer() -> void:
@@ -472,6 +479,8 @@ func _open_mail() -> void:
     body.add_child(_button("📩  Mom — Photos from Sunday", func(): _read_mail("family")))
     body.add_child(_button("📩  IT Support — Password expires TODAY!!!", func(): _read_mail("phish")))
     body.add_child(_button("📩  Unknown Sender — Invoice_0417.zip", func(): _read_mail("attachment")))
+    body.add_child(_button("📩  Previous Owner — Please read this first", func(): _read_mail("owner")))
+    body.add_child(_button("📩  Local ISP — Scheduled maintenance", func(): _read_mail("isp")))
     body.add_child(_label("Tip: urgency, unexpected attachments and unfamiliar senders are warning signs.", 12))
 
 func _read_mail(kind: String) -> void:
@@ -486,6 +495,14 @@ func _read_mail(kind: String) -> void:
         body.add_child(_label("Red flags: panic, threat of account loss, and a request for your password.", 13))
         body.add_child(_button("Report phishing", func(): _complete("Spot the phishing email"); _log("You reported the suspicious email."); _open_mail()))
         body.add_child(_button("Reply with password (bad idea)", func(): _phishing_trap()))
+    elif kind == "owner":
+        body.add_child(_label("From: alex.previous@inbox.example\nSubject: Please read this first", 15))
+        body.add_child(_label("I donated this computer after it began showing strange pop-ups. I saved a note in Documents. The first warning appeared after a fake video codec download. I never found out who made it.", 16))
+        body.add_child(_button("Add this clue to the journal", func(): _add_clue("Previous owner: fake codec download preceded the strange pop-ups."); _complete("Find the previous owner’s note")))
+    elif kind == "isp":
+        body.add_child(_label("From: support@dialup-provider.example\nSubject: Scheduled maintenance", 15))
+        body.add_child(_label("Our network is stable. If this computer reports a connection failure, check its local settings before blaming the provider.", 16))
+        body.add_child(_button("Save ISP notice", func(): _add_clue("ISP notice: the connection is stable; the outage may be local."); _complete("Read the service provider notice")))
     else:
         body.add_child(_label("From: unknown.sender@random-mail.example\nSubject: Invoice_0417.zip", 15, RED))
         body.add_child(_label("I need you to open this invoice immediately. Don't tell anyone.", 17))
@@ -803,6 +820,46 @@ func _open_help() -> void:
     body.add_child(_button("Open Security Center", _open_security))
     body.add_child(_button("View current objectives", _open_tasks))
 
+func _add_clue(clue: String) -> void:
+    if not clues.has(clue):
+        clues.append(clue)
+        _log("New clue added to the case journal.")
+    _open_case_journal()
+
+func _open_case_journal() -> void:
+    var body := _show_window("Case Journal", Vector2(620, 430))
+    body.add_child(_label("THE STRANGE COMPUTER — CASE NOTES", 19))
+    body.add_child(_label("Collect clues from emails, files and suspicious websites to piece together the story.", 13))
+    if clues.is_empty():
+        body.add_child(_label("No clues collected yet. Check the old owner's email.", 15))
+    else:
+        for clue in clues:
+            body.add_child(_label("• " + clue, 15, Color("#285a31")))
+    body.add_child(_label("Clues found: %d / 2" % clues.size(), 14))
+    body.add_child(_button("Open My Computer", _open_computer))
+    body.add_child(_button("Return to Inbox", _open_mail))
+
+func _open_media_player() -> void:
+    var body := _show_window("Windows Media Player", Vector2(520, 390))
+    body.add_child(_label("Now playing", 20))
+    var track_label := _label(selected_track, 15)
+    body.add_child(track_label)
+    var state_label := _label("Status: " + ("Playing" if media_playing else "Stopped"), 14)
+    body.add_child(state_label)
+    for track in ["Dial-up Dreams — Main Menu Theme", "Midnight on the Desktop", "The Last Login"]:
+        body.add_child(_button("Select: " + track, func():
+            selected_track = track
+            track_label.text = selected_track
+            media_playing = false
+            state_label.text = "Status: Stopped"
+        , 340))
+    body.add_child(_button("Play / Pause", func():
+        media_playing = not media_playing
+        state_label.text = "Status: " + ("Playing (visual simulation)" if media_playing else "Stopped")
+        _log("Media player state changed. No external audio is streamed.")
+    , 180))
+    body.add_child(_label("This is a fictional player interface; playback is represented visually.", 11))
+
 func _save_game() -> void:
     var save_data := {
         "day": day,
@@ -820,7 +877,8 @@ func _save_game() -> void:
         "fake_downloads": fake_downloads,
         "search_history": search_history,
         "log_lines": log_lines,
-        "notes_text": notes_text
+        "notes_text": notes_text,
+        "clues": clues
     }
     var file := FileAccess.open("user://virus_exe_save.json", FileAccess.WRITE)
     if file == null:
@@ -860,6 +918,7 @@ func _load_game() -> void:
     search_history.assign(parsed.get("search_history", []))
     log_lines.assign(parsed.get("log_lines", []))
     notes_text = str(parsed.get("notes_text", ""))
+    clues.assign(parsed.get("clues", []))
     _log("Saved game restored.")
     _refresh_hud()
     _alert("Game loaded", "Your saved progress has been restored.")
@@ -903,7 +962,7 @@ func _ending() -> void:
     elif infection >= 35:
         result = "You survived, but the machine is still unstable. A cleaner scan would have helped."
     body.add_child(_label(result, 17))
-    body.add_child(_label("Final threat level: " + str(infection) + "%\nObjectives completed: " + str(completed.size()) + "\nDays survived: 7", 15))
+    body.add_child(_label("Final threat level: " + str(infection) + "%\nObjectives completed: " + str(completed.size()) + "\nClues discovered: " + str(clues.size()) + "\nDays survived: 7", 15))
     body.add_child(_button("Play again", _restart))
 
 func _restart() -> void:
