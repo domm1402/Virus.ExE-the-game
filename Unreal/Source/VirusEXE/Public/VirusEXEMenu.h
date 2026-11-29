@@ -4,7 +4,6 @@
 #include "VirusEXEMenu.generated.h"
 
 class UVerticalBox;
-class USlider;
 class AVirusEXEGameMode;
 
 UCLASS()
@@ -20,9 +19,10 @@ protected:
     UFUNCTION() void OnQuit();
     UFUNCTION() void OnSensitivityChanged(float Value);
     UFUNCTION() void OnVolumeChanged(float Value);
+    UFUNCTION() void OnGraphicsChanged(FString Value);
+    UFUNCTION() void OnDifficultyChanged(FString Value);
 private:
     UVerticalBox* RootMenu = nullptr;
-    UVerticalBox* SettingsPanel = nullptr;
     AVirusEXEGameMode* GetGameMode() const;
     void AddMenuButton(UVerticalBox* Box, const FText& Label, FName FunctionName);
     void ShowMain();
