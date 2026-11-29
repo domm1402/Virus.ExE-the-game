@@ -1,5 +1,6 @@
 #include "VirusMissionDirector.h"
 #include "VirusEXECharacter.h"
+#include "VirusEXEGameMode.h"
 #include "VirusMissionNode.h"
 #include "Engine/StaticMeshActor.h"
 #include "Components/StaticMeshComponent.h"
@@ -20,6 +21,10 @@ void AVirusMissionDirector::BeginMission(UVirusMissionData* Mission, AVirusEXECh
     ActiveMission=Mission; ActivePlayer=Player; CurrentObjective=0;
     if (!Mission || !Player) return;
     ObjectiveProgress.Init(0,Mission->Objectives.Num());
+    ObjectiveTargets.SetNum(Mission->Objectives.Num());
+    float DifficultyScale=1.0f;
+    if(AVirusEXEGameMode* GM=GetWorld()->GetAuthGameMode<AVirusEXEGameMode>()) DifficultyScale=GM->GetDifficultyScale();
+    for(int32 I=0;I<Mission->Objectives.Num();++I) ObjectiveTargets[I]=FMath::Max(1,FMath::CeilToInt(Mission->Objectives[I].RequiredProgress*DifficultyScale));
     GenerateMissionSpace();
     UpdateObjectiveDisplay();
 }
@@ -33,10 +38,10 @@ void AVirusMissionDirector::GenerateMissionSpace()
         for(int32 Side=-1;Side<=1;Side+=2)
         {
             AStaticMeshActor* Wall=GetWorld()->SpawnActor<AStaticMeshActor>(Center+FVector(0,Side*420.0f,200),FRotator::ZeroRotator);
-            if(Wall) { Wall->GetStaticMeshComponent()->SetStaticMesh(BasicCubeMesh); Wall->SetActorScale3D(FVector(8,0.35f,4)); GeneratedRoomActors.Add(Wall); }
+            if(Wall) { Wall->GetStaticMeshComponent()->SetStaticMesh(BasicCubeMesh); Wall->SetActorScale3D(FVector(8.6f,0.35f,4)); GeneratedRoomActors.Add(Wall); }
         }
         AStaticMeshActor* Floor=GetWorld()->SpawnActor<AStaticMeshActor>(Center+FVector(0,0,-10),FRotator::ZeroRotator);
-        if(Floor) { Floor->GetStaticMeshComponent()->SetStaticMesh(BasicCubeMesh); Floor->SetActorScale3D(FVector(8,4,0.2f)); GeneratedRoomActors.Add(Floor); }
+        if(Floor) { Floor->GetStaticMeshComponent()->SetStaticMesh(BasicCubeMesh); Floor->SetActorScale3D(FVector(8.6f,4,0.2f)); GeneratedRoomActors.Add(Floor); }
     }
     ActivePlayer->SetActorLocation(FVector(900,0,100));
 }
@@ -59,7 +64,7 @@ void AVirusMissionDirector::AddObjectiveProgress(EVirusObjectiveType Type,int32 
     const FVirusObjective& Objective=ActiveMission->Objectives[CurrentObjective];
     if(Objective.Type!=Type) return;
     ObjectiveProgress[CurrentObjective]=FMath::Min(Objective.RequiredProgress,ObjectiveProgress[CurrentObjective]+FMath::Max(1,Amount));
-    if(ObjectiveProgress[CurrentObjective]>=Objective.RequiredProgress)
+    if(ObjectiveProgress[CurrentObjective]>=ObjectiveTargets[CurrentObjective])
     {
         ++CurrentObjective;
         if(CurrentObjective>=ActiveMission->Objectives.Num()) CompleteMission();
