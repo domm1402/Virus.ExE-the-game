@@ -13,6 +13,7 @@ class VIRUSEXE_API UVirusEXEMenu : public UUserWidget
     GENERATED_BODY()
 protected:
     virtual void NativeConstruct() override;
+    UFUNCTION() void OnStartGame();
     UFUNCTION() void OnNewGame();
     UFUNCTION() void OnLoadGame();
     UFUNCTION() void OnSettings();
