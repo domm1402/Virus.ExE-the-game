@@ -10,4 +10,10 @@ class VIRUSEXE_API AVirusEXEGameMode : public AGameModeBase
 public:
     AVirusEXEGameMode();
     virtual void StartPlay() override;
+    void StartNewGame();
+    void LoadGame();
+    void ShowMainMenu();
+private:
+    UPROPERTY() class UVirusEXEMenu* MainMenuWidget;
+    void BeginDesktopSession();
 };
