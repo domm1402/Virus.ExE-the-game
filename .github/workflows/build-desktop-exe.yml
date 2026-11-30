@@ -1,0 +1,25 @@
+name: Build Virus.ExE Desktop EXE
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: DesktopGame
+        run: npm install
+      - name: Build Windows executable
+        working-directory: DesktopGame
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Virus.ExE-Desktop-Windows
+          path: DesktopGame/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
