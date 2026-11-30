@@ -1,0 +1,32 @@
+{
+  "name": "virus-exe-desktop",
+  "version": "1.0.0",
+  "description": "Virus.ExE fictional retro-computer horror game",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.dom1402.virusexe",
+    "productName": "Virus.ExE",
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}
